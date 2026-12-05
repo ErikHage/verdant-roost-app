@@ -1,0 +1,233 @@
+# verdant-roost-app plan
+
+Version 2 of the personal website (theferalrooster.com). Delete this file when the last
+phase is complete. Decisions live in `ai-changelogs/projects/verdant-roost-app/`.
+
+## Gate
+
+Do not start any phase until `@feral-auth/vue-components` 1.0.0 is published to npm.
+
+## Decisions
+
+- **Stack:** Vue 3, TypeScript (~6.0), `<script setup lang="ts">`, Vuetify 4, vue-router,
+  Vite. Type check with `vue-tsc --noEmit`. No Pinia and no axios: there is no service.
+- **Components:** Fr* only. When no Fr* component fits, simplify the feature with Fr*
+  parts first. If that loses too much, record the gap as a feral-vue-components request
+  and wait. No local Vuetify or CSS workarounds.
+- **Data:** typed TS modules in `src/data/`, bundled into the app. No fetch. Rich text is
+  structured data (paragraph arrays, `{ text, url }` links, list arrays). No `v-html`.
+- **Paths:** served at the domain root. Vite `base: '/'`. Keep the old URL paths
+  (`/about-me`, `/professional-experience`, `/personal-projects`, `/red-white-and-brew`,
+  `/reading/log`, `/reading/stats`, `/reading/series`).
+- **SEO:** site-wide description and Open Graph tags in `index.html`. The router sets the
+  page title per route. `robots.txt` and `sitemap.xml` are static files in `public/`.
+- **Dev port:** 5178. Add it to `../PORT_MAPPINGS.md`.
+- **Image:** `ehage/verdant-roost-app`, copied from vigilant-harvest-app:
+  `nginx-unprivileged`, port 8080, enforcing CSP, HEALTHCHECK. Host port 33556 (the old
+  site's port) at cutover.
+- **CI:** copied from vigilant-harvest-app. A `checks` job (lint, typecheck, unit tests
+  with coverage) gates the image job.
+- **Tests:** unit tests only (Vitest, jsdom). 100% coverage threshold on `src/data` and
+  `src/utils`. Views have tests but no threshold. No UI or end-to-end tests until a
+  service or database exists. The dsl-tests skill applies only then.
+- **Content:** fix known stale content and typos during each page's port. Each page phase
+  lists its fixes.
+- **Images:** copy into `public/images/`. Strip EXIF and GPS data with a pre-commit hook
+  before the first image commit.
+- **Branch:** `master`, like the reference apps.
+
+## How each phase starts
+
+1. Run the grill-me skill (`/mattpocock-skills:grill-me`) on the phase before any code is
+   written. Grill the user until every decision in the phase is settled.
+2. Record the answers in this file under the phase, and in the phase's changelog entry.
+
+## How each phase ends
+
+1. Run `npm run lint`, `npm run typecheck`, and `npm run test:unit:coverage`. All pass.
+2. Append an entry to the phase's changelog file in
+   `ai-changelogs/projects/verdant-roost-app/` (feature-changelog skill). The user commits
+   ai-changelogs.
+3. Commit with the commit-messages skill. Do not push.
+4. Mark the phase done in this file.
+
+## Phase 1 — Analyze the reference apps
+
+Read feral-authentication, voracious-appetite-app, and vigilant-harvest-app. Record in
+this file how they use FrAppShell and the other Fr* components:
+
+- `src/plugins/vuetify.js`: CSS import order, `createFeralVuetifyOptions()`, and why
+  Vuetify loads before `App.vue` in `main.js`.
+- `App.vue`: FrAppShell props (`title`, `subtitle`, `storage-prefix`, `sections`,
+  `active-view`, `search-sources`, `view-title`) and slots (`#toolbar-start` with
+  FrBreadcrumbs, `#toolbar`).
+- `src/utils/navigation.js`: `sections`, `activeViewFor()`, `crumbsFor()`.
+- Which Fr* components each page uses, and how much custom CSS remains. voracious is the
+  closest model: no auth, flat routes, no raw `v-*` tags.
+- Unit test helpers: `spec/setup.js`, `spec/helpers/mount.js`, `App.spec.js`.
+
+Changelog group: `component-review`.
+
+## Phase 2 — Review feral-vue-components 1.0.0 and design each page
+
+1. Read the library's `CHANGELOG.md` 1.0.0 section and its exported components.
+2. Design the shell: FrAppShell title, subtitle, storage prefix, and nav sections:
+   - pages: Home, About Me, Professional Experience, Personal Projects,
+     Red White & Brew, Reading (log, stats, series);
+   - apps (`href`, new tab): Voracious Appetite, Tic-Tac-Toe, Vigilant Harvest;
+   - links (`href`): GitHub, LinkedIn.
+3. For each page phase below, write a table: section of the page → Fr* component(s).
+4. Map Font Awesome icons to `mdi-*` icons.
+5. Map the skill color groups (language, markup, framework, database, infrastructure,
+   other) to a Fr* rendering, for example FrChip colors.
+6. List each gap and its decision (simplified, or requested upstream).
+
+Changelog group: `component-review`.
+
+## Phase 3 — Project setup
+
+- `package.json`: name `verdant-roost-app`, exact pin of
+  `@feral-auth/vue-components@1.0.0`, `@mdi/font`, `vuetify` ^4, `vue`, `vue-router`.
+  Scripts: `dev` (`vite --port 5178`), `build`, `serve`, `lint`, `typecheck`, and
+  `prepare` (sets `core.hooksPath=.githooks`).
+- `tsconfig*.json` modelled on feral-vue-components. ESLint flat config with
+  `typescript-eslint` and `eslint-plugin-vue`.
+- `vite.config.ts`: `vue()`, `vuetify({ autoImport: true })`, alias `@` → `src`,
+  `base: '/'`, overlay entries in `optimizeDeps.include` as in the apps.
+- `src/main.ts` (Vuetify plugin first), `src/plugins/vuetify.ts`, `src/App.vue` with
+  FrAppShell, `src/router/index.ts` with one placeholder view per page and a catch-all
+  not-found route, `src/utils/navigation.ts`.
+- `index.html`: site-wide description and Open Graph tags.
+- `public/`: `favicon.ico`, `robots.txt`, `sitemap.xml` (same 8 URLs).
+- Image metadata protection, ported from personal-website:
+  `tools/strip-image-metadata.mts` and `.githooks/pre-commit`. Then copy the images
+  from `personal-website/public/images/` (leave out unused `logos/adp_logo.png` and
+  `backgrounds/`).
+- `.gitignore`, `.dockerignore` (from vigilant-harvest-app), `CLAUDE.md`, `README.md`.
+- Add port 5178 to `../PORT_MAPPINGS.md`.
+
+Changelog group: `project-setup`.
+
+## Phase 4 — Unit test setup
+
+- `vitest.config.ts` with `mergeConfig` of the Vite config: `jsdom`, `globals`,
+  `pool: 'vmThreads'`, `server.deps.inline: ['vuetify']`, `TZ = 'America/New_York'`.
+- Coverage: v8, include `src/**`, thresholds 100% on `src/data/**` and `src/utils/**`.
+- `spec/setup.ts` (ResizeObserver and visualViewport stubs, `enableAutoUnmount`) and
+  `spec/helpers/mount.ts` (`mountWithPlugins`), from the apps.
+- First specs in `spec/unit/`, which mirrors `src/`: `App.spec.ts`,
+  `router/index.spec.ts`, `utils/navigation.spec.ts`, and the strip tool's test.
+- Scripts: `test:unit`, `test:unit:watch`, `test:unit:coverage`.
+
+Changelog group: `unit-testing`.
+
+## Phase 5 — Docker image
+
+- `Dockerfile` copied from vigilant-harvest-app: build on `node:lts-alpine` with the
+  BuildKit `npmrc` secret, serve from `nginxinc/nginx-unprivileged:stable-alpine` on
+  8080, copy `dist` to the nginx root, HEALTHCHECK on `http://127.0.0.1:8080/`.
+- `nginx.conf`: `listen 8080`, `/tmp` paths, `server_tokens off`, security headers,
+  `try_files $uri $uri/ /index.html`, long cache for assets, no cache for `index.html`.
+- CSP: enforcing, `default-src 'self'`, plus the Cloudflare insights beacon. No Font
+  Awesome or jsDelivr entries.
+- `docker-compose.yml`: `ehage/verdant-roost-app:${VERSION_TAG}`, `33556:8080`.
+- Verify: build from a clean worktree, run the container, open each route, and prove the
+  npm token is in no layer (`docker save` and a search with a control string).
+
+Changelog group: `deployment-readiness`.
+
+## Phase 6 — GitHub Actions
+
+- `.github/workflows/docker-image.yml` copied from vigilant-harvest-app,
+  `IMAGE: ehage/verdant-roost-app`. Add `npm run typecheck` and use
+  `test:unit:coverage` in the `checks` job.
+- Lint the workflow with actionlint in Docker.
+- The user creates the Docker Hub repo (public: the image holds no secrets) and adds the
+  `NPM_TOKEN` and `DOCKERHUB_TOKEN` secrets before the first master push.
+- Commit as `ci: Build the Docker image with GitHub Actions`.
+
+Changelog group: `deployment-readiness`.
+
+## Page phases
+
+Each page phase has two steps:
+
+- **(a) Data:** port the data to `src/data/<page>/` as typed modules, convert HTML strings
+  to structured data, apply the listed fixes, and put pure logic in `src/utils/`. Unit
+  tests cover all of it at 100%.
+- **(b) View:** build the view with the Fr* components chosen in Phase 2. Unit tests
+  mount it and check the rendered content.
+
+Source of each page: `personal-website/src/templates/<page>.ejs`,
+`personal-website/src/services/<page>/`.
+
+Changelog group for each: `<page>-page` (for example `reading-page`).
+
+### Phase 7 — Personal Projects (`/personal-projects`)
+
+- 8 projects: name, summary, skills, links, images (gallery).
+- Skill color map (about 55 skills, 6 groups) goes to `src/data/skills.ts`. Professional
+  Experience uses it too.
+- `randomProject()` in `src/utils/`, for the Home page.
+- Fixes: remove or mark the retired Recipe Viewer UI; rewrite the "Personal (This)
+  Website" summary for Vue; use `https://` for the Voracious Appetite link; drop the
+  unused `buttonClasses` field.
+
+### Phase 8 — Home (`/`)
+
+- Heading, photo (`erik.jpg`), intro with links to `/about-me#hobbies` and
+  `/personal-projects`, one random project card.
+- Fixes: drop the unused `highlights.photos`. Show project link tooltips (they were never
+  initialised).
+
+### Phase 9 — About Me (`/about-me`)
+
+- Summary, Education (3), Achievements (6), Hobbies (7, with links and image galleries).
+  In-page anchors for Education, Achievements, Hobbies (`#hobbies` is linked from Home).
+- Fixes: leading `/` on the Boston University and FDM Academy logo paths; remove the
+  duplicate TCNJ MATLAB bullet; typos "every since" (Video Games) and "a avid" (Reading);
+  update the dated Gardening text.
+
+### Phase 10 — Professional Experience (`/professional-experience`)
+
+- Jobs (8) and consulting gigs (2): company, titles with tenure, logo, summary, projects
+  with skills.
+- Fixes: Red White & Brew gig tenure ends February 2025, not "Present"; typos
+  "seventy-fiver percent" (Credit Suisse), "when then uses" (AMOS), "risk of to one"
+  (LMAX); render job and gig project summaries the same way.
+
+### Phase 11 — Red White & Brew (`/red-white-and-brew`)
+
+- Logo, intro (founded 2016, closed February 2025), 6 captioned photos. The old page used
+  a carousel. Phase 2 decides the Fr* replacement.
+
+### Phase 12 — Reading (`/reading/log`, `/reading/stats`, `/reading/series`)
+
+- `src/data/reading/reading-log.ts`: 332 books. Convert `new Date('M/D/YY')` to ISO date
+  strings. Keep the record order as is.
+- `src/utils/reading/`: days-to-read, date formatting, stats, series grouping.
+- Fixes: "Last Finished" uses the latest finish date, not array order; books per year is
+  sorted by year; dates format the same in every timezone.
+- Three views: log table (newest start first), stats tables, series list (alphabetical).
+- About Me links to these pages. The nav lists them under Reading.
+
+### Phase 13 — Not Found
+
+- Catch-all route view: heading, message, link to Home. Sets the page title.
+
+## Phase 14 — Cutover
+
+1. Read `tfr-nginx-server` and the server's compose file. Confirm the root location still
+   proxies to host port 33556 and that `proxy_intercept_errors off` stays.
+2. Retag the last old image as `ehage/personal-website:final` for rollback.
+3. Swap the container on 33556 to `ehage/verdant-roost-app`. The user runs the deploy.
+4. Check every sitemap URL, a 404 path, the CSP in the browser console, and the Cloudflare
+   beacon.
+5. Stop the old container. After a soak period, the user archives the personal-website
+   GitHub repo. Its ai-changelogs folder stays.
+
+Changelog group: `cutover`.
+
+## Phase 15 — Finish
+
+Delete `PLAN.md` and commit: `docs: Remove the completed plan`.
