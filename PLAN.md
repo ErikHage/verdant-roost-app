@@ -19,8 +19,9 @@ Do not start any phase until `@feral-auth/vue-components` 1.0.0 is published to 
 - **Paths:** served at the domain root. Vite `base: '/'`. Keep the old URL paths
   (`/about-me`, `/professional-experience`, `/personal-projects`, `/red-white-and-brew`,
   `/reading/log`, `/reading/stats`, `/reading/series`).
-- **SEO:** site-wide description and Open Graph tags in `index.html`. The router sets the
-  page title per route. `robots.txt` and `sitemap.xml` are static files in `public/`.
+- **SEO:** site-wide description and Open Graph tags in `index.html`. FrAppShell names
+  the window `<nav link title> - <index.html title>`, so the router sets no titles
+  (decided in Phase 1). `robots.txt` and `sitemap.xml` are static files in `public/`.
 - **Dev port:** 5178. Add it to `../PORT_MAPPINGS.md`.
 - **Image:** `ehage/verdant-roost-app`, copied from vigilant-harvest-app:
   `nginx-unprivileged`, port 8080, enforcing CSP, HEALTHCHECK. Host port 33556 (the old
@@ -34,7 +35,8 @@ Do not start any phase until `@feral-auth/vue-components` 1.0.0 is published to 
   lists its fixes.
 - **Images:** copy into `public/images/`. Strip EXIF and GPS data with a pre-commit hook
   before the first image commit.
-- **Branch:** `master`, like the reference apps.
+- **Branch:** commit each phase directly to `master`, like the reference apps (confirmed in
+  Phase 1).
 
 ## How each phase starts
 
@@ -51,7 +53,7 @@ Do not start any phase until `@feral-auth/vue-components` 1.0.0 is published to 
 3. Commit with the commit-messages skill. Do not push.
 4. Mark the phase done in this file.
 
-## Phase 1 — Analyze the reference apps
+## Phase 1 — Analyze the reference apps (done 2026-12-06)
 
 Read feral-authentication, voracious-appetite-app, and vigilant-harvest-app. Record in
 this file how they use FrAppShell and the other Fr* components:
@@ -67,6 +69,57 @@ this file how they use FrAppShell and the other Fr* components:
 - Unit test helpers: `spec/setup.js`, `spec/helpers/mount.js`, `App.spec.js`.
 
 Changelog group: `component-review`.
+
+### Phase 1 findings (done 2026-12-06, before 1.0.0)
+
+**Model app:** voracious-appetite-app. It has no login, flat routes, Fr* on every page,
+and no raw `v-*` tags. The apps are JavaScript with the Options API. Translate each
+pattern to TypeScript with `<script setup>`. Keep the file names and exported names.
+
+**Shell, as voracious does it:**
+
+- `src/main.ts` imports the Vuetify plugin before `App.vue`. Its styles declare the order
+  of Vuetify's CSS layers, and the reset outranks the Fr* styles if it loads after them.
+  Then `loadFonts()`, `app.use(router)`, `app.use(vuetify)`. No Pinia.
+- `src/plugins/vuetify.ts` imports, in this order: `@mdi/font/css/materialdesignicons.css`,
+  `vuetify/styles`, `@feral-auth/vue-components/styles.css`. It exports
+  `createVuetify(createFeralVuetifyOptions())`.
+- `src/plugins/webfontloader.ts` loads Roboto from Google Fonts, as all three apps do. The
+  CSP allows Google Fonts.
+- `App.vue` is FrAppShell with `title="Feral"`, a `subtitle` (the site name, decided in
+  Phase 2), `storage-prefix`, `:sections`, `:active-view`, and `<router-view/>` as the
+  default slot. FrBreadcrumbs goes in `#toolbar-start` with `density="compact"`. No user
+  menu, because there is no login.
+- `src/utils/navigation.ts` exports:
+  - `sections`, as FrAppShell takes them. Each item's `value` is its route name.
+  - `activeViewFor(path)`: the longest link path that the path is at or under.
+  - `crumbsFor(path, small)`: the page's crumb, with Reading › Log / Stats / Series under
+    Reading. Only the last crumb on a small screen (`smAndDown`).
+- Window title: FrAppShell sets `<nav link title> - <base>`, where the base is the
+  `index.html` title. Not Found passes `view-title`.
+
+**Layout:** page components go in `src/components/views/<Name>Page.vue`. Shared parts go
+in `src/components/<area>/`.
+
+**Unit test helpers, from voracious:**
+
+- `spec/setup.ts`: a ResizeObserver stub, and `document.title` set as in `index.html`.
+  Add the visualViewport stub and `enableAutoUnmount(afterEach)` from
+  feral-authentication.
+- `spec/helpers/mount.ts`: `mountWithPlugins(component, options)`, with a fresh
+  `createVuetify({ components, directives })`.
+- `spec/unit/App.spec.ts` mounts with `createFeralVuetifyOptions(...)` and a router with
+  memory history.
+- `spec/unit/` mirrors `src/`, for example `utils/navigation.spec.ts` and
+  `router/index.spec.ts`.
+
+**Not copied:**
+
+- voracious's 15 lines of phone CSS in `App.vue`, which remove the shell's side padding
+  below 600px. Requested upstream instead, in feral-vue-components'
+  `components to do.txt`. verdant-roost ships without it until the library does it.
+- Pinia, axios, `api/`, `store/`, and the auth guard and split frame of
+  feral-authentication and vigilant-harvest-app.
 
 ## Phase 2 — Review feral-vue-components 1.0.0 and design each page
 
@@ -97,6 +150,7 @@ pages that need it.
 |---|---|---|
 | FrImageGallery (new) | Thumbnail grid. A thumbnail opens a dialog with the photo, its caption, previous and next buttons (and arrow keys), and "n of m". Captions show only in the dialog. The gallery does not collapse. | About Me, Personal Projects, Red White & Brew |
 | `to` prop on FrText | An inline link in prose that uses the router, with no page reload. | Home |
+| Phone padding in FrAppShell (added in Phase 1) | No side padding below 600px, so no app needs voracious's CSS override. | All |
 
 **Simplified with existing Fr\* parts:**
 
