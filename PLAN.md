@@ -262,7 +262,8 @@ Changelog group: `unit-testing`.
   `try_files $uri $uri/ /index.html`, long cache for assets, no cache for `index.html`.
 - CSP: enforcing, `default-src 'self'`, plus the Cloudflare insights beacon. No Font
   Awesome or jsDelivr entries.
-- `docker-compose.yml`: `ehage/verdant-roost-app:${VERSION_TAG}`, `33556:8080`.
+- `docker-compose.yml`: `ehage/verdant-roost-app:${VERSION_TAG}`, `33556:8080`. Keep
+  `version: '3'`, as personal-website does, because the server runs Compose 1.25.
 - Verify: build from a clean worktree, run the container, open each route, and prove the
   npm token is in no layer (`docker save` and a search with a control string).
 
@@ -273,6 +274,10 @@ Changelog group: `deployment-readiness`.
 - `.github/workflows/docker-image.yml` copied from vigilant-harvest-app,
   `IMAGE: ehage/verdant-roost-app`. Add `npm run typecheck` and use
   `test:unit:coverage` in the `checks` job.
+- In the build step, set `provenance: false` and
+  `outputs: type=image,oci-mediatypes=false,push=${{ github.ref == 'refs/heads/master' }}`
+  in place of `push:`, with the comment from tfr-nginx-server's workflow. Docker 18.03
+  cannot pull an OCI index or manifest. It fails with "missing signature key".
 - Lint the workflow with actionlint in Docker.
 - The user creates the Docker Hub repo (public: the image holds no secrets) and adds the
   `NPM_TOKEN` and `DOCKERHUB_TOKEN` secrets before the first master push.
@@ -375,14 +380,32 @@ Changelog group for each: `<page>-page` (for example `reading-page`).
 
 ## Phase 14 — Cutover
 
-1. Read `tfr-nginx-server` and the server's compose file. Confirm the root location still
-   proxies to host port 33556 and that `proxy_intercept_errors off` stays.
+Checked early, on 2026-12-06:
+
+- In `tfr-nginx-server/nginx.conf`, `location /` proxies to `137.184.193.88:33556` with
+  `proxy_intercept_errors off`. The app's own 404 view reaches the browser. No proxy
+  change is needed.
+- When the upstream is down, the proxy serves `personal-website-maintenance.html` for
+  500–504. A swap shows that page for a few seconds.
+- personal-website is not in `scripts/service-scripts/the-feral-rooster/docker-compose.yml`,
+  which serves the other host (198.211.114.172). It deploys from its own repo's
+  `docker-compose.yml`. verdant-roost does the same.
+
+Steps (the user runs each server command):
+
+1. Re-read `tfr-nginx-server/nginx.conf` and confirm that the facts above still hold.
 2. Retag the last old image as `ehage/personal-website:final` for rollback.
-3. Swap the container on 33556 to `ehage/verdant-roost-app`. The user runs the deploy.
-4. Check every sitemap URL, a 404 path, the CSP in the browser console, and the Cloudflare
-   beacon.
-5. Stop the old container. After a soak period, the user archives the personal-website
-   GitHub repo. Its ai-changelogs folder stays.
+3. Smoke test: on 137.184.193.88, run `ehage/verdant-roost-app` on spare host port 33557.
+   Open every page at `http://137.184.193.88:33557` directly. Then stop it.
+4. Swap: stop the personal-website container and start verdant-roost-app on 33556 with its
+   `docker-compose.yml`.
+5. Check through the domain: every sitemap URL, a 404 path, the CSP in the browser
+   console, and the Cloudflare beacon. If a check fails, start
+   `ehage/personal-website:final` on 33556 again.
+6. After a soak period:
+   - The user archives the personal-website GitHub repo. Its ai-changelogs folder stays.
+   - The user checks `scripts/service-scripts/the-feral-rooster/personal-website.env`.
+     Remove it if nothing uses it.
 
 Changelog group: `cutover`.
 
