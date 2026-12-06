@@ -175,6 +175,47 @@ pages that need it.
 - GitHub and LinkedIn links: `href` nav items or FrIconBtn in `toolbar-actions`. Phase 2
   decides which.
 
+### Shell draft (done early, 2026-12-06, before 1.0.0)
+
+Phase 2 checks this draft in the browser against the published 1.0.0.
+
+**FrAppShell props:** `title="Feral"`, `subtitle="Erik Hage"`,
+`storage-prefix="verdant-roost"`. The `index.html` `<title>` is "Erik Hage", so a window
+reads, for example, "About Me - Erik Hage". No `search-sources`: the command palette lists
+the drawer links only. Revisit after the pages exist.
+
+**Drawer sections** (`src/utils/navigation.ts`). Each `value` is the route name.
+
+| Section | Title | `value` | Icon | Target |
+|---|---|---|---|---|
+| (no label) | Home | `home` | `mdi-home` | `/` |
+| | About Me | `about-me` | `mdi-account` | `/about-me` |
+| | Professional Experience | `professional-experience` | `mdi-briefcase` | `/professional-experience` |
+| | Personal Projects | `personal-projects` | `mdi-code-braces` | `/personal-projects` |
+| | Red White & Brew | `red-white-and-brew` | `mdi-glass-mug-variant` | `/red-white-and-brew` |
+| Reading | Log | `reading-log` | `mdi-book-open-variant` | `/reading/log` |
+| | Stats | `reading-stats` | `mdi-chart-bar` | `/reading/stats` |
+| | Series | `reading-series` | `mdi-bookshelf` | `/reading/series` |
+| Apps | Voracious Appetite | `voracious-appetite` | `mdi-silverware-fork-knife` | `href` https://theferalrooster.com/apps/voracious-appetite |
+| | Vigilant Harvest | `vigilant-harvest` | `mdi-sprout` | `href` https://theferalrooster.com/apps/vigilant-harvest |
+| | Tic-Tac-Toe | `tic-tac-toe` | `mdi-grid` | `href` https://theferalrooster.com/apps/tic-tac-toe |
+
+The drawer opens `href` items in a new tab. Feral Authentication stays out of the Apps
+section, as on the old site.
+
+**Toolbar:**
+
+- `#toolbar-start`: FrBreadcrumbs (Phase 1).
+- `#toolbar-actions`: FrIconBtn `mdi-github` (https://github.com/ErikHage) and
+  FrIconBtn `mdi-linkedin` (https://www.linkedin.com/in/erik-hage-9553a642/). Each has
+  `href`, `target="_blank"` and a `label` ("GitHub", "LinkedIn").
+
+**Footer:** FrText "© {current year} TheFeralRooster" in the `#footer` slot. It is not
+pinned, so it scrolls with the page.
+
+**Skill badges:** confirmed as FrChip `size="tag"` with the group hues listed above. Phase 2
+checks their contrast in both feral themes.
+
 ## Phase 3 — Project setup
 
 - `package.json`: name `verdant-roost-app`, exact pin of
