@@ -84,6 +84,43 @@ Changelog group: `component-review`.
 
 Changelog group: `component-review`.
 
+### Gap analysis (done early, 2026-12-06, against the library's `master` before 1.0.0)
+
+Checked against the components on `master` at `d6cd76b`. Phase 2 checks it again against
+the published 1.0.0.
+
+**Upstream requests.** Both specs are in feral-vue-components' `components to do.txt`.
+Phase 2 checks whether each one shipped. If one did not, ask the user before building the
+pages that need it.
+
+| Request | Need | Pages |
+|---|---|---|
+| FrImageGallery (new) | Thumbnail grid. A thumbnail opens a dialog with the photo, its caption, previous and next buttons (and arrow keys), and "n of m". Captions show only in the dialog. The gallery does not collapse. | About Me, Personal Projects, Red White & Brew |
+| `to` prop on FrText | An inline link in prose that uses the router, with no page reload. | Home |
+
+**Simplified with existing Fr\* parts:**
+
+- **Red White & Brew carousel:** replaced by FrImageGallery. No auto-rotation.
+- **Sticky scrollspy sub-nav** (About Me, Professional Experience): dropped. Use section
+  headings with ids, FrBackToTop on long pages, and a router `scrollBehavior` so that
+  `/about-me#hobbies` still scrolls to the section.
+- **Collapsed hobby galleries:** each gallery goes in an FrAccordionPanel titled
+  "Photos (n)".
+
+**No gap. These map to existing parts:**
+
+- Skill badges: FrChip `size="tag"`. Group hues are red (languages), amber (markup), blue
+  (frameworks), green (databases), cyan (infrastructure) and grey (other).
+- Tooltips on icon links: FrTooltip around FrIconBtn.
+- Cards: FrCard (education, jobs, projects). Logos: FrAvatar or FrImage. Project
+  accordions: FrAccordion.
+- Two-column project grid: FrGrid.
+- Reading tables: FrTable, or FrDataTable if Phase 2 wants sorting and search. Series:
+  FrAccordion with FrTable.
+- Footer copyright: the FrAppShell `footer` slot.
+- GitHub and LinkedIn links: `href` nav items or FrIconBtn in `toolbar-actions`. Phase 2
+  decides which.
+
 ## Phase 3 — Project setup
 
 - `package.json`: name `verdant-roost-app`, exact pin of
