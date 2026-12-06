@@ -301,9 +301,28 @@ Changelog group for each: `<page>-page` (for example `reading-page`).
 - Skill color map (about 55 skills, 6 groups) goes to `src/data/skills.ts`. Professional
   Experience uses it too.
 - `randomProject()` in `src/utils/`, for the Home page.
-- Fixes: remove or mark the retired Recipe Viewer UI; rewrite the "Personal (This)
-  Website" summary for Vue; use `https://` for the Voracious Appetite link; drop the
-  unused `buttonClasses` field.
+- Fixes: use `https://` for the Voracious Appetite link, and drop the unused
+  `buttonClasses` field.
+- Content decided on 2026-12-06 (use the wording exactly as written):
+  - **Personal (This) Website:**
+    - Summary: "My personal website, a Vue and TypeScript single-page app built from my
+      own component library, served by Nginx in Docker."
+    - Skills: TypeScript, VueJS, Vuetify, Vitest, Docker, Nginx.
+    - Code link: https://github.com/ErikHage/verdant-roost-app.
+  - **Recipe Viewer UI:** keep the card and its screenshot. Show "(retired)" after its
+    name, and add to its summary: "Voracious Appetite replaced it."
+  - **Vigilant Harvest:** add an "Open App" link to
+    https://theferalrooster.com/apps/vigilant-harvest.
+  - **New card, ts-simple-dsl:**
+    - Summary: "A small TypeScript library that parses "name: value" arguments for test
+      DSLs, so acceptance and UI tests read as prose. My service and app test suites are
+      built on it."
+    - Skills: TypeScript, Vitest, npm.
+    - Links: "See Code" (https://github.com/ErikHage/ts-simple-dsl) and "See on npm"
+      (https://www.npmjs.com/package/@feral-auth/ts-simple-dsl, `mdi-npm`). The package
+      is public.
+  - **Skill lists of the app cards:** refresh them from each repo's `package.json` (for
+    example, add Vuetify). Show the user the diff before committing.
 
 ### Phase 8 — Home (`/`)
 
@@ -317,14 +336,21 @@ Changelog group for each: `<page>-page` (for example `reading-page`).
 - Summary, Education (3), Achievements (6), Hobbies (7, with links and image galleries).
   In-page anchors for Education, Achievements, Hobbies (`#hobbies` is linked from Home).
 - Fixes: leading `/` on the Boston University and FDM Academy logo paths; remove the
-  duplicate TCNJ MATLAB bullet; typos "every since" (Video Games) and "a avid" (Reading);
-  update the dated Gardening text.
+  duplicate TCNJ MATLAB bullet; typos "every since" (Video Games) and "a avid" (Reading).
+- Gardening, decided on 2026-12-06: the description ends "...Now that I own my own home,
+  I've built a new garden, and I track what I plant and harvest with Vigilant Harvest, an
+  app I wrote for it." Add a link to https://theferalrooster.com/apps/vigilant-harvest
+  that opens in a new tab.
 
 ### Phase 10 — Professional Experience (`/professional-experience`)
 
 - Jobs (8) and consulting gigs (2): company, titles with tenure, logo, summary, projects
   with skills.
-- Fixes: Red White & Brew gig tenure ends February 2025, not "Present"; typos
+- Red White & Brew gig, decided on 2026-12-06: tenure "July 2016 - February 2025". Summary:
+  "Designed, developed, hosted, and maintained the company's website as well as software
+  to track production, streamline sales, notify users of regulatory requirements, and
+  generate regulatory and tax reports."
+- Fixes: typos
   "seventy-fiver percent" (Credit Suisse), "when then uses" (AMOS), "risk of to one"
   (LMAX); render job and gig project summaries the same way.
 
