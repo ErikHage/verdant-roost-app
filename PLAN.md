@@ -47,6 +47,7 @@ Do not start any phase until `@feral-auth/vue-components` 1.0.0 is published to 
 ## How each phase ends
 
 1. Run `npm run lint`, `npm run typecheck`, and `npm run test:unit:coverage`. All pass.
+   Step 1 applies from Phase 3, when `package.json` exists (decided in Phase 2).
 2. Append an entry to the phase's changelog file in
    `ai-changelogs/projects/verdant-roost-app/` (feature-changelog skill). The user commits
    ai-changelogs.
@@ -121,7 +122,7 @@ in `src/components/<area>/`.
 - Pinia, axios, `api/`, `store/`, and the auth guard and split frame of
   feral-authentication and vigilant-harvest-app.
 
-## Phase 2 — Review feral-vue-components 1.0.0 and design each page
+## Phase 2 — Review feral-vue-components 1.0.0 and design each page (done 2026-12-07)
 
 1. Read the library's `CHANGELOG.md` 1.0.0 section and its exported components.
 2. Design the shell: FrAppShell title, subtitle, storage prefix, and nav sections:
@@ -216,6 +217,138 @@ pinned, so it scrolls with the page.
 **Skill badges:** confirmed as FrChip `size="tag"` with the group hues listed above. Phase 2
 checks their contrast in both feral themes.
 
+### Phase 2 design (done 2026-12-07, against the published 1.0.0)
+
+Checked against feral-vue-components `f4a101e` ("chore(release): Release 1.0.0"). The
+library has no git tags, and `master` was at that commit.
+
+**Upstream requests: all three shipped in 1.0.0.**
+
+| Request | 1.0.0 API | Decision |
+|---|---|---|
+| FrImageGallery | `images` (`{ src, caption }[]`, required), `label` (required, the dialog title), `min-thumb-width` (160), `aspect-ratio` (1). Previous, Next, arrow keys and "n of m" show from 2 photos up. | Use as shipped. The caption is also the thumbnail's alt text and hover tooltip. Accepted, no new request. |
+| FrText `to` | `to: string \| RouteLocation` renders RouterLink. A link is primary-coloured and underlined. | Use for internal links. |
+| Phone padding | FrAppShell and FrPage have no side padding below 600px. | Nothing to do. |
+
+`components to do.txt` no longer exists. Nothing is lost, because all its requests shipped.
+
+**Shell:** the shell draft above still fits. FrAppShell changed no prop, slot or `sections`
+shape since 0.6.3. `href` items always open in a new tab. Its `title` is required.
+
+- **Theme:** `createFeralVuetifyOptions()` with no `themes` option. The 1.0.0 default is
+  `['dark','light']`, so a new visitor sees Dark.
+- **Footer:** FrText `variant="caption"` `align="center"` `muted`.
+- **Browser check:** moved to Phase 3, after `App.vue` exists. The playground cannot run
+  this app's `sections`.
+
+**Shared parts:**
+
+- **Page frame:** each view is an FrPage with `title`. FrPage renders the h1 that
+  FrAppShell focuses after navigation. Section headings are FrText `variant="h2"` with an
+  `id` for the anchor. FrBackToTop goes on About Me, Professional Experience, Reading Log
+  and Reading Series.
+- **`src/components/text/RichText.vue`:** renders the structured rich text with FrText
+  only. A paragraph is `body1`. An internal link uses `to`. An external link uses `as="a"`
+  with `href`. FrProse is not used, because its `html` prop is `v-html`.
+- **`src/components/projects/ProjectCard.vue`,** for Personal Projects and Home:
+  - FrCard `title` = project name.
+  - `header-end`: one FrIconBtn per link, each in an FrTooltip with the same text as its
+    `label`. FrIconBtn's `label` alone is for screen readers only.
+  - Body: the summary (RichText), then an FrInline of skill chips.
+  - Photos: an FrAccordion with one FrAccordionPanel "Photos (n)" that holds an
+    FrImageGallery.
+- **Skill chips:** FrChip `size="tag"`, `variant="tonal"`, with the group hue. Contrast of
+  tonal `tag` chips, measured in the playground (WCAG ratio, text against the chip):
+
+  | Hue | Group | Dark | Light |
+  |---|---|---|---|
+  | red | languages | 8.15 | 9.04 |
+  | amber | markup | 11.20 | 5.70 |
+  | blue | frameworks | 8.98 | 8.30 |
+  | green | databases | 9.44 | 7.80 |
+  | cyan | infrastructure | 9.76 | 7.02 |
+  | grey | other | 9.73 | 7.64 |
+
+  All pass AA (4.5:1). The old site's groups and skills are in
+  `personal-website/src/helpers/skill-color-map.ts`.
+
+**Icons** (Font Awesome → mdi):
+
+| Old | New | Use |
+|---|---|---|
+| `fa-brands fa-github` (navbar) | `mdi-github` | Toolbar link to GitHub |
+| `fa-brands fa-linkedin` | `mdi-linkedin` | Toolbar link to LinkedIn |
+| `fa-brands fa-github` ("See Code") | `mdi-github` | Project code link |
+| `fa-solid fa-arrow-up-right-from-square` ("Open App") | `mdi-open-in-new` | Project app link |
+| (new, "See on npm") | `mdi-npm` | ts-simple-dsl npm link |
+| `fa-solid fa-camera` + `fa-solid fa-chevron-down` | none | Replaced by the "Photos (n)" panel |
+
+**Pages.** Each table lists the page's sections in order.
+
+Home (Phase 8):
+
+| Section | Fr* |
+|---|---|
+| Heading "Personal Website of Erik B. Hage" | FrPage `title` |
+| Photo `erik.jpg` | FrImage, `width` 400 |
+| Intro, with links to `/about-me#hobbies` and `/personal-projects` | RichText (`to` links) |
+| Random project | ProjectCard |
+
+About Me (Phase 9):
+
+| Section | Fr* |
+|---|---|
+| Heading | FrPage `title="About Me"` |
+| Summary | FrCard `title="Summary"`, RichText |
+| Education (3) | FrText h2 `#education`. One FrCard per school: `title` = school, `subtitle` = degree and accolades, the date in `title-end`. FrAvatar `square` logo beside the RichText description. |
+| Achievements (6) | FrText h2 `#achievements`. One FrCard per achievement: `title` = name, RichText body. |
+| Hobbies (7) | FrText h2 `#hobbies`. One FrCard per hobby: RichText, links as FrText links, and the "Photos (n)" panel. |
+| | FrBackToTop |
+
+Professional Experience (Phase 10):
+
+| Section | Fr* |
+|---|---|
+| Heading | FrPage `title="Professional Experience"` |
+| Full Time (8 jobs) | FrText h2 `#full-time`. One FrCard per company: `title` = company, FrAvatar logo, one FrText row per job title with the tenure muted at the end of the row, the RichText summary, then an FrAccordion (one panel open at a time) with one panel per project: the summary and the skill chips. |
+| Consulting Gigs / Side Work (2) | FrText h2 `#gigs`. The same card. |
+| | FrBackToTop |
+
+Personal Projects (Phase 7):
+
+| Section | Fr* |
+|---|---|
+| Heading | FrPage `title="Personal Projects"` |
+| Projects | FrGrid `:max-columns="2"` of ProjectCard |
+
+Red White & Brew (Phase 11):
+
+| Section | Fr* |
+|---|---|
+| Heading | FrPage `title` |
+| Logo | FrImage |
+| Intro (founded 2016, closed February 2025) | FrCard, RichText |
+| 6 photos | FrImageGallery |
+
+Reading (Phase 12):
+
+| Page | Fr* |
+|---|---|
+| Log | FrPage, FrDataTable with search, sortable columns, a default sort of Start newest first, `page-size` 25. Columns: Title, #, Author, Start, Finish, Days. FrBackToTop. |
+| Stats | FrPage, an FrTable of the four key/value rows (Currently Reading, Books Read, Last Finished, Books Per Year), and an FrTable "Books per Year" (year, count). |
+| Series | FrPage, an FrAccordion with one panel per series (A–Z), each with an FrTable. Columns: Title, #, Author, Start, Finish, Days. No Series column, because the panel title says it. FrBackToTop. |
+
+Not Found (Phase 13):
+
+| Section | Fr* |
+|---|---|
+| Heading | FrPage `title="Page Not Found"`, and `view-title="Page Not Found"` on FrAppShell |
+| Message "Sorry, that page doesn't exist." | FrText |
+| Link | FrText `to="/"` "Back to the homepage" |
+
+**Gaps:** none open. Every page maps to 1.0.0 components and RichText, which is made of
+FrText.
+
 ## Phase 3 — Project setup
 
 - `package.json`: name `verdant-roost-app`, exact pin of
@@ -237,6 +370,8 @@ checks their contrast in both feral themes.
   `backgrounds/`).
 - `.gitignore`, `.dockerignore` (from vigilant-harvest-app), `CLAUDE.md`, `README.md`.
 - Add port 5178 to `../PORT_MAPPINGS.md`.
+- Check the shell in the browser (moved from Phase 2): drawer sections, `href` items in a
+  new tab, toolbar icon buttons, breadcrumbs, footer, window titles, and both themes.
 
 Changelog group: `project-setup`.
 
