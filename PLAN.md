@@ -349,7 +349,7 @@ Not Found (Phase 13):
 **Gaps:** none open. Every page maps to 1.0.0 components and RichText, which is made of
 FrText.
 
-## Phase 3 — Project setup
+## Phase 3 — Project setup (done 2026-12-07)
 
 - `package.json`: name `verdant-roost-app`, exact pin of
   `@feral-auth/vue-components@1.0.0`, `@mdi/font`, `vuetify` ^4, `vue`, `vue-router`.
@@ -374,6 +374,56 @@ FrText.
   new tab, toolbar icon buttons, breadcrumbs, footer, window titles, and both themes.
 
 Changelog group: `project-setup`.
+
+### Phase 3 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- typescript-eslint supports TypeScript `<6.1.0`, so `typescript ~6.0` stays, though 7.0.2
+  is the latest.
+- `@feral-auth/vue-components` is private on npmjs. It does not resolve without a token.
+  Locally the token is in the user-level `~/.npmrc`.
+- The strip tool uses Node built-ins only and needs Node 24 or later.
+- `backgrounds/` is not unused, as this plan said: the old `main.css` uses it as the page
+  background. It still stays out, because the Fr* themes set the background.
+
+Decisions:
+
+- **Untracked files:** `.gitignore` lists `.idea`. `NEXT_PROMPT.md` stays untracked.
+- **Three commits, in this order:**
+  1. `build: Scaffold the Vue and TypeScript app`
+  2. `build: Strip image metadata before each commit`
+  3. `chore: Add the site images`, staged with the hook active
+- **Placeholder views:** an FrPage with the page's final `title` and no body. The
+  catch-all route and the `view-title` wiring go in now. Phase 13 adds the Not Found body.
+- **`../PORT_MAPPINGS.md`:** edited in place. It is in no repo.
+- **Versions:** latest caret ranges (vue ^3.5.47, vue-router ^5.6.1, vuetify ^4.3.6,
+  vite ^8.4.1, @vitejs/plugin-vue ^6.1.1, vite-plugin-vuetify ^2.1.3, vue-tsc ^3.4.1,
+  ESLint 10), `typescript ~6.0`, `@feral-auth/vue-components` exactly `1.0.0`.
+- **Lint and format:** the library's `eslint.config.mjs` and Prettier settings.
+  `lint` is `eslint . --max-warnings 0`. Add `format` and `format:check`.
+- **`package.json`:** `"type": "module"`, `"private": true`, version `1.0.0` (a remake of
+  the original site, not an iteration of it), `engines.node ">=24"`. `.nvmrc` holds `24`.
+- **Strip tool:** ported unchanged with `.githooks/pre-commit`, `.gitattributes`
+  (`.githooks/* text eol=lf`), and a `check-images` script. The allow list adds
+  `public/favicon.ico`. The old `pre-push` hook is not ported. The tool's tests move to
+  Vitest in Phase 4.
+- **Images:** all except `logos/adp_logo.png`, `backgrounds/`, `feralrooster.jpg` (the
+  shell shows "Feral" as text) and `images/favicon.ico` (it moves to `public/favicon.ico`).
+- **`index.html`:** title "Erik Hage". The description and `og:description` are "Personal
+  website of Erik B. Hage: hobbies, personal projects and professional experience."
+  `og:type` website, `og:title` "Erik Hage", `og:url` `https://theferalrooster.com/`,
+  `og:image` `https://theferalrooster.com/images/erik.jpg`. No Twitter tags and no
+  canonical. Cloudflare injects its beacon at the edge, so Phase 5 adds only its CSP entry.
+- **`CLAUDE.md`:** short. Fr* only, with the gap rule. No `v-html`. Data in `src/data/`.
+  Work on `master` and never push. Changelogs go in `ai-changelogs`.
+- **`README.md`:** running locally, the npm token for `@feral-auth`, the dev port, the
+  scripts.
+- **Decided without asking:** `optimizeDeps.include` lists VOverlay, VDialog, VMenu and
+  VTooltip. `tsconfig.json` follows the library's. The router's `scrollBehavior` scrolls to
+  a `#hash`, else to the top.
+- **End of phase:** `test:unit:coverage` arrives in Phase 4, so Phase 3 ended on `lint`,
+  `typecheck`, `format:check`, `build` and `check-images`.
 
 ## Phase 4 — Unit test setup
 
