@@ -576,7 +576,7 @@ Source of each page: `personal-website/src/templates/<page>.ejs`,
 
 Changelog group for each: `<page>-page` (for example `reading-page`).
 
-### Phase 7 — Personal Projects (`/personal-projects`)
+### Phase 7 — Personal Projects (`/personal-projects`) (done 2026-12-07)
 
 - 8 projects: name, summary, skills, links, images (gallery).
 - Skill color map (about 55 skills, 6 groups) goes to `src/data/skills.ts`. Professional
@@ -604,6 +604,49 @@ Changelog group for each: `<page>-page` (for example `reading-page`).
       is public.
   - **Skill lists of the app cards:** refresh them from each repo's `package.json` (for
     example, add Vuetify). Show the user the diff before committing.
+
+#### Phase 7 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- The 8 old summaries hold no HTML. Every skill they use is in the 47-entry colour map. The
+  5 screenshots exist in `public/images/project-screenshots/`.
+- FrIconBtn and FrText add no `rel`. FrChip does, when `target="_blank"`. FrTooltip wraps
+  its element and has no activator slot. FrGrid's width prop is `min-item-width`.
+
+Decisions:
+
+- **Order:** alphabetical by name, case ignored. Rejected: the old order with ts-simple-dsl
+  last. A test checks the order.
+- **Spelling:** the map keys `Typescript` and `Javascript` become `TypeScript` and
+  `JavaScript`, also for Professional Experience.
+- **New skills:** Vitest and Playwright in frameworks (blue), npm in infrastructure (cyan).
+- **Skill lists:** the Java cards and Recipe Viewer UI keep theirs. The others:
+
+  | Card | Skills |
+  |---|---|
+  | Personal (This) Website | TypeScript, VueJS, Vuetify, Vitest, Docker, Nginx |
+  | Tic-Tac-Toe | JavaScript, VueJS, Vuetify, HTML, CSS, Docker, Nginx |
+  | Feral Authentication | JavaScript, VueJS, Vuetify, Pinia, Vitest, Playwright, HTML, CSS, Docker, Nginx |
+  | Vigilant Harvest | JavaScript, VueJS, Vuetify, Pinia, Vitest, Playwright, HTML, CSS, Docker, Nginx |
+  | Voracious Appetite | JavaScript, VueJS, Vuetify, Pinia, Vitest, Playwright, HTML, CSS, NodeJS, Docker, Nginx |
+  | ts-simple-dsl | TypeScript, Vitest, npm |
+
+- **Text fixes:** "React and Redux", "GitHub", "JSON", and "Tic-Tac-Toe" as in the drawer.
+- **`randomProject()`** picks from the projects that are not retired.
+- **Two commits:** `feat(projects): Add the personal projects data`, then
+  `feat(projects): Show the personal projects page`.
+- **Decided without asking:**
+  - `src/data/skills.ts` holds the 50 skills as a typed `Skill` union, so a misspelled skill
+    fails `typecheck`.
+  - `src/data/personal-projects/projects.ts` is one typed array. A link is
+    `{ kind: 'app' | 'code' | 'npm', url }`. ProjectCard turns the kind into its icon and
+    label. `buttonClasses` is gone.
+  - RichText renders paragraphs of text, `{ text, url }` links and `{ text, to }` links.
+    Lists wait for Phase 9.
+  - Icon links: tooltip "See Code", "Open App" or "See on npm", aria-label
+    "See Code: <name>", a new tab, `rel="noopener noreferrer"`.
+  - FrImageGallery's `label` is the project name. The captions are unchanged.
 
 ### Phase 8 — Home (`/`)
 
