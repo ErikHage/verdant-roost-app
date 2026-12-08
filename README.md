@@ -27,6 +27,9 @@ The personal website at theferalrooster.com: a Vue 3 and TypeScript single-page 
 | `format`, `format:check` | Prettier                                                                        |
 | `typecheck`              | `vue-tsc`                                                                       |
 | `check-images`           | Fails if an image in `public/images/` holds metadata, or an image is outside it |
+| `test:unit`              | The unit tests in `spec/unit/` (Vitest, jsdom)                                  |
+| `test:unit:watch`        | The unit tests, run again on each change                                        |
+| `test:unit:coverage`     | The unit tests with coverage. Fails below 100% on `src/data/` and `src/utils/`  |
 
 ## Images
 

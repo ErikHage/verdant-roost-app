@@ -75,15 +75,17 @@ const pageLinks = sections.flatMap((section) =>
     .map((link) => ({ link, section })),
 );
 
+/** The page links, longest path first, so a path under two of them finds the nearer one */
+const longestFirst = pageLinks.map(({ link }) => link).sort((a, b) => b.to.length - a.to.length);
+
 /**
  * The value of the page link the path is at, or under. Home is only ever its own path, since
  * every path is under '/'. Empty for a path under none of them
  */
 export function activeViewFor(path: string): string {
-  const match = pageLinks
-    .map(({ link }) => link)
-    .filter((link) => path === link.to || (link.to !== '/' && path.startsWith(`${link.to}/`)))
-    .sort((a, b) => b.to.length - a.to.length)[0];
+  const match = longestFirst.find(
+    (link) => path === link.to || (link.to !== '/' && path.startsWith(`${link.to}/`)),
+  );
   return match?.value ?? '';
 }
 

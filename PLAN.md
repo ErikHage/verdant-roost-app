@@ -425,7 +425,7 @@ Decisions:
 - **End of phase:** `test:unit:coverage` arrives in Phase 4, so Phase 3 ended on `lint`,
   `typecheck`, `format:check`, `build` and `check-images`.
 
-## Phase 4 — Unit test setup
+## Phase 4 — Unit test setup (done 2026-12-07)
 
 - `vitest.config.ts` with `mergeConfig` of the Vite config: `jsdom`, `globals`,
   `pool: 'vmThreads'`, `server.deps.inline: ['vuetify']`, `TZ = 'America/New_York'`.
@@ -437,6 +437,42 @@ Decisions:
 - Scripts: `test:unit`, `test:unit:watch`, `test:unit:coverage`.
 
 Changelog group: `unit-testing`.
+
+### Phase 4 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- All three apps set `pool: 'vmThreads'` and `server.deps.inline: ['vuetify']`. Their
+  coverage has `include: ['src/**']` and no thresholds. Only the library has thresholds.
+- feral-authentication and vigilant-harvest-app set `TZ` at the top of the Vitest config.
+  voracious sets none. `America/New_York` is west of Greenwich, so it catches a date-only
+  string read as UTC midnight, the bug the library's `America/Los_Angeles` is chosen for.
+- The library type-checks its specs through `tsconfig.json` (`include` has `test`, `types`
+  has `vitest/globals`). There is no separate spec tsconfig.
+- The old strip tool tests (8, `node:test`) run the tool as a separate Node process. The
+  tool exports nothing.
+- vigilant-harvest-app's CI runs `test:unit`, not `test:unit:coverage`. Phase 6 changes
+  that here.
+
+Decisions:
+
+- **App.spec:** the real `routes` in memory history, not voracious's stand-in page. It
+  checks the shell props, the 11 drawer links (`target="_blank"` on the Apps), the toolbar
+  links, the footer year, and per page the h1, window title, active link and crumbs. It
+  checks the 404 window title.
+- **`mountWithPlugins`:** the apps' name and signature, with
+  `createVuetify(createFeralVuetifyOptions({ components, directives }))`.
+- **visualViewport:** the apps' class stub, not the library's `null`.
+- **Strip tool test:** the 8 tests ported to `spec/unit/tools/strip-image-metadata.spec.ts`,
+  same cases, still a separate process. No coverage threshold for `tools/`.
+- **No view specs now.** Each page phase adds its view's spec.
+- **Two commits:**
+  1. `test: Run the unit tests with Vitest`
+  2. `test: Port the image metadata tests to Vitest`
+- **Decided without asking:** latest caret ranges (vitest ^5.1.2, @vitest/coverage-v8
+  ^5.1.2, @vue/test-utils ^2.6.0, jsdom ^31.0.1). `spec` in `tsconfig.json`'s `include`,
+  `vitest/globals` in its `types`, and Vitest globals for `spec/**` in ESLint. Coverage
+  excludes `src/**/*.d.ts`.
 
 ## Phase 5 — Docker image
 

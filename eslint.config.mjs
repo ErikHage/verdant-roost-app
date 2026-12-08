@@ -33,6 +33,12 @@ export default withVueTs(
     files: ['*.config.*', 'tools/**'],
     languageOptions: { globals: { ...globals.node } },
   },
+  // Vitest's globals (describe, it, expect, vi), as vitest.config.ts turns on. The image tool's
+  // specs run Node too
+  {
+    files: ['spec/**'],
+    languageOptions: { globals: { ...globals.browser, ...globals.node, ...globals.vitest } },
+  },
   // Last, so formatting is Prettier's alone
   prettier,
 );
