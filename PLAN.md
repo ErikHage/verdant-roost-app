@@ -474,7 +474,7 @@ Decisions:
   `vitest/globals` in its `types`, and Vitest globals for `spec/**` in ESLint. Coverage
   excludes `src/**/*.d.ts`.
 
-## Phase 5 — Docker image
+## Phase 5 — Docker image (done 2026-12-07)
 
 - `Dockerfile` copied from vigilant-harvest-app: build on `node:lts-alpine` with the
   BuildKit `npmrc` secret, serve from `nginxinc/nginx-unprivileged:stable-alpine` on
@@ -489,6 +489,40 @@ Decisions:
   npm token is in no layer (`docker save` and a search with a control string).
 
 Changelog group: `deployment-readiness`.
+
+### Phase 5 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- vigilant-harvest-app has no compose file. Its build stage runs only `npm run build`. Lint
+  and tests run in CI's `checks` job.
+- voracious and feral-authentication serve from root `nginx:stable-alpine` on port 80.
+  feral-authentication's CSP is report-only. Only vigilant-harvest-app is unprivileged and
+  enforcing.
+- This app still loads Roboto through webfontloader, so the CSP needs the Google Fonts
+  entries. `src/` and the library's `dist` have no `eval`, `blob:` or `fetch`. FrStamp's CSS
+  has a `data:` mask image, which `img-src 'self'` blocks. No page uses FrStamp.
+- `tfr-nginx-server` adds no headers of its own on `location /`, so the app's headers pass
+  through unchanged.
+
+Decisions:
+
+- **One commit:** `build: Serve the app from an nginx image`, with `Dockerfile`,
+  `nginx.conf`, `.dockerignore` and `docker-compose.yml`.
+- **CSP and headers:** vigilant-harvest-app's enforcing policy and four security headers,
+  word for word, and `server_tokens off`.
+- **Unknown paths:** as in the other apps. `try_files` falls back to `index.html` with a 200,
+  and the app shows its Not Found view. Rejected: a route list in `nginx.conf` for a real 404.
+- **Cache:** `expires max` on `/assets/` only (Vite's hashed files). No expiry on
+  `public/` files, whose names never change. `expires -1` on `index.html`.
+- **Compose:** `ehage/verdant-roost-app:${VERSION_TAG:-latest}`, `restart: always`,
+  `container_name: verdant-roost-app`, `33556:8080`, `version: '3'`.
+- **Decided without asking:** base images as in vigilant-harvest-app. `.dockerignore` from
+  vigilant-harvest-app without its UI-suite entries, plus `PLAN.md`, `NEXT_PROMPT.md` and
+  `.claude`. `PORT_MAPPINGS.md` gets the row 8080 → 33556. The token check uses the user's
+  `~/.npmrc` as the secret. The final image holds no `package.json`, so the check searches
+  two images: the build stage, with a `package.json` line as the control string, and the
+  final image, with an `nginx.conf` line.
 
 ## Phase 6 — GitHub Actions
 

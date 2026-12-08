@@ -1,0 +1,10 @@
+# version '3': the server runs Compose 1.25, which needs it.
+# VERSION_TAG pins a build (sha-<commit>); without it, latest is pulled
+version: '3'
+services:
+  verdant-roost-app:
+    restart: always
+    image: ehage/verdant-roost-app:${VERSION_TAG:-latest}
+    ports:
+      - '33556:8080'
+    container_name: verdant-roost-app
