@@ -524,7 +524,7 @@ Decisions:
   two images: the build stage, with a `package.json` line as the control string, and the
   final image, with an `nginx.conf` line.
 
-## Phase 6 — GitHub Actions
+## Phase 6 — GitHub Actions (done 2026-12-07)
 
 - `.github/workflows/docker-image.yml` copied from vigilant-harvest-app,
   `IMAGE: ehage/verdant-roost-app`. Add `npm run typecheck` and use
@@ -539,6 +539,27 @@ Decisions:
 - Commit as `ci: Build the Docker image with GitHub Actions`.
 
 Changelog group: `deployment-readiness`.
+
+### Phase 6 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- vigilant-harvest-app's `checks` job runs `npm ci`, lint and `test:unit` on Node `lts/*`,
+  with `registry-url` and `NODE_AUTH_TOKEN`. vigilant-harvest-service also type-checks. The
+  other repos have no `checks` job. None runs `format:check`, `check-images` or coverage.
+- Every action is on its latest major: checkout v7, setup-node v7, setup-buildx v4, login
+  v4, build-push v7.
+- The GitHub repo `ErikHage/verdant-roost-app` is public, with default branch `master`.
+  `gh` is not installed, so its secrets were not listed.
+
+Decisions:
+
+- **`checks` runs** `lint`, `typecheck`, `format:check`, `check-images` and
+  `test:unit:coverage`. `format:check` and `check-images` are the repo's own commit checks.
+- **No coverage artifact.** The thresholds fail the run, and the log shows why.
+- **Decided without asking:** Node `lts/*`, to match `node:lts-alpine`. tfr-nginx-server's
+  manifest settings and Docker 18.03 comment, word for word. actionlint pulled fresh before
+  the lint. The commit includes `PLAN.md`.
 
 ## Page phases
 

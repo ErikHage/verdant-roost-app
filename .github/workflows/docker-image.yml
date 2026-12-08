@@ -1,0 +1,92 @@
+name: Docker image
+
+# Runs the checks on every push and pull request, then, if they pass, builds
+# the image, and pushes it to Docker Hub from master only, as
+# ehage/verdant-roost-app:latest and :sha-<commit>.
+#
+# Repository secrets:
+#   NPM_TOKEN        npm granular token, read-only, for the private
+#                    @feral-auth packages. The checks job's npm ci reads it
+#                    from the environment; it reaches the image build only
+#                    as a BuildKit secret, so it's in no layer of the image.
+#   DOCKERHUB_TOKEN  Docker Hub access token for ehage, Read & Write.
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-image-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ehage/verdant-roost-app
+
+jobs:
+  # The checks each commit must pass, on the Node the image builds with
+  # (node:lts). The coverage thresholds fail the run on their own
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # registry-url writes an .npmrc that reads the token from NODE_AUTH_TOKEN
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          registry-url: https://registry.npmjs.org
+          cache: npm
+
+      - run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - run: npm run lint
+
+      - run: npm run typecheck
+
+      - run: npm run format:check
+
+      # Fails if a tracked image still holds EXIF or GPS data, for example one
+      # committed without the pre-commit hook
+      - run: npm run check-images
+
+      - run: npm run test:unit:coverage
+
+  # Only once the checks have passed
+  image:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: docker/setup-buildx-action@v4
+
+      - uses: docker/login-action@v4
+        if: github.ref == 'refs/heads/master'
+        with:
+          username: ehage
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # The server that runs this image has Docker 18.03, which can't read an
+      # OCI index or manifest: it fails with "missing signature key". So no
+      # provenance attestation (which makes an index), and Docker's own
+      # manifest type, as Docker Hub's automated builds pushed.
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          provenance: false
+          outputs: type=image,oci-mediatypes=false,push=${{ github.ref == 'refs/heads/master' }}
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+          # The Dockerfile mounts this as .npmrc while npm ci runs
+          secrets: |
+            npmrc=//registry.npmjs.org/:_authToken=${{ secrets.NPM_TOKEN }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
