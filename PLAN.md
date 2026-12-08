@@ -648,12 +648,37 @@ Decisions:
     "See Code: <name>", a new tab, `rel="noopener noreferrer"`.
   - FrImageGallery's `label` is the project name. The captions are unchanged.
 
-### Phase 8 — Home (`/`)
+### Phase 8 — Home (`/`) (done 2026-12-07)
 
 - Heading, photo (`erik.jpg`), intro with links to `/about-me#hobbies` and
   `/personal-projects`, one random project card.
 - Fixes: drop the unused `highlights.photos`. Show project link tooltips (they were never
   initialised).
+
+#### Phase 8 decisions (grilled 2026-12-07)
+
+Facts found first:
+
+- The old Home is one centred column: heading, photo (at most 400px tall), two bold intro
+  lines, and the random card without its photos. `erik.jpg` is 1200×1600.
+- `highlights.photos` is set to `[]` and never read. ProjectCard already shows the tooltips.
+- FrImage's `width` is a maximum, and it shrinks in a narrower container.
+
+Decisions:
+
+- **Intro:** word for word, from `src/data/home/intro.ts` (RichText). The old text is not
+  stale.
+- **Layout:** FrSidebar with `aside-width` 300. Its aside holds FrImage `width="300"` (about
+  400px tall), alt "Photo of Erik", with `mx-auto` to centre it once it moves above the text.
+  The main slot holds the intro (plain body text, not bold) and the card in an FrStack.
+  Chosen after the user saw the first build, a single centred column as on the old site, and
+  rejected it. Also rejected: the photo beside the intro only, with the card below at full
+  width; a welcome card beside the project card; a small FrAvatar header; FrGrid
+  `weights="[1, 2]"`.
+- **The card:** the same ProjectCard as Personal Projects, with its closed photos panel.
+  Rejected: a new prop to hide it.
+- **One commit:** `feat(home): Show the home page`.
+- **Decided without asking:** a new random project each time the page mounts.
 
 ### Phase 9 — About Me (`/about-me`)
 
