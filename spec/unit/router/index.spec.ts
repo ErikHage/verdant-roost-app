@@ -55,8 +55,8 @@ describe('router', () => {
       });
     });
 
-    it("scrolls to the section a link's hash names", () => {
-      expect(scrollBehavior(to('#hobbies'), from, null)).toEqual({ el: '#hobbies' });
+    it("scrolls to the section a link's hash names, clear of the toolbar", () => {
+      expect(scrollBehavior(to('#hobbies'), from, null)).toEqual({ el: '#hobbies', top: 88 });
     });
 
     it('starts any other page at the top', () => {

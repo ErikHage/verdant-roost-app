@@ -12,6 +12,9 @@ import RedWhiteAndBrewPage from '@/components/views/RedWhiteAndBrewPage.vue';
 
 // The old site's paths, kept so that links to it and its sitemap still work. Each name is its
 // drawer link's value
+// The toolbar's height, and 16px more so the heading does not touch it
+const SECTION_OFFSET = 88;
+
 export const routes: RouteRecordRaw[] = [
   { path: '/', name: 'home', component: HomePage },
   { path: '/about-me', name: 'about-me', component: AboutMePage },
@@ -32,13 +35,14 @@ const router = createRouter({
   history: createWebHistory('/'),
   routes,
   // Back and forward return to where the page was. A link to a section, such as
-  // /about-me#hobbies, scrolls to its heading. Any other link starts at the top
+  // /about-me#hobbies, scrolls to its heading, below FrAppShell's 72px toolbar, which would
+  // otherwise cover it. Any other link starts at the top
   scrollBehavior(to, _from, savedPosition) {
     if (savedPosition) {
       return savedPosition;
     }
     if (to.hash) {
-      return { el: to.hash };
+      return { el: to.hash, top: SECTION_OFFSET };
     }
     return { top: 0 };
   },

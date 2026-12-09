@@ -680,7 +680,7 @@ Decisions:
 - **One commit:** `feat(home): Show the home page`.
 - **Decided without asking:** a new random project each time the page mounts.
 
-### Phase 9 — About Me (`/about-me`)
+### Phase 9 — About Me (`/about-me`) (done 2026-12-08)
 
 - Summary, Education (3), Achievements (6), Hobbies (7, with links and image galleries).
   In-page anchors for Education, Achievements, Hobbies (`#hobbies` is linked from Home).
@@ -690,6 +690,60 @@ Decisions:
   I've built a new garden, and I track what I plant and harvest with Vigilant Harvest, an
   app I wrote for it." Add a link to https://theferalrooster.com/apps/vigilant-harvest
   that opens in a new tab.
+
+#### Phase 9 decisions (grilled 2026-12-08)
+
+Facts found first:
+
+- The old summary is hard-coded in the template, plain text. The education descriptions
+  (Boston University, TCNJ) hold `<p>`, a bare "Major projects:" and a one-level `<ul>`. Two
+  achievements hold `<div>` lines and a PubMed link. The hobby descriptions are plain text,
+  and their links are structured data.
+- All 3 logos and 23 hobby photos exist in `public/images/`. No hobby image is unused.
+- The library has no bullet-list component. FrListItem has an `icon` prop and a default slot.
+  Its `title` stays on one line. FrCard has no slot before the title, and its title is cut
+  with an ellipsis.
+
+Decisions:
+
+- **Summary:** word for word.
+- **TCNJ bullets:** keep item 2 as "MATLAB", delete the duplicate item 4.
+- **More text fixes:** "Mathcad", "SQL", "Java", "Woodworking". "network TV" stays.
+- **Home Brewing:** "Red White & Brew Beer Company" links to `/red-white-and-brew`.
+- **Reading links** in drawer order: log, stats, series. Same tab.
+- **Achievements:** one FrCard each, with no `title`. The name is an FrText h3 in the body,
+  which wraps. A publication has a "Published in" paragraph, a "Role" paragraph and a
+  "Link to Abstract" paragraph (new tab).
+- **Video Games links:** both kept, new tab.
+- **Lists:** RichText gains a list block, `{ list: RichTextParagraph[] }`, rendered as an
+  FrList of FrListItem with `icon="mdi-chevron-right"` in primary and the text in the
+  default slot. Fallback, if the items do not wrap or the icon does not line up: FrStack of
+  FrInline rows with FrIcon and FrText.
+- **Education card:** `title` = school, `subtitle` = degree, the date in `title-end`. The body
+  is FrInline (`align="start"`): a square 64px FrAvatar logo beside the accolades (italic,
+  TCNJ only) and the RichText description. The logo shows at every width.
+- **Changed during the build:**
+  - Lists use the agreed fallback, because FrListItem centres its icon on an item that
+    wraps. Each list is an FrStack with `role="list"`, each item an FrInline with
+    `role="listitem"`.
+  - Logos are FrImage `width="80"` in an FrSidebar aside (`aside-width` 80), not FrAvatar.
+    Two logos are wide, and FrAvatar crops them to a square. FrImage has no width of its own
+    in FrInline.
+  - Section headings are FrText `variant="h6"` `as="h2"` `weight="bold"` (22px). FrText's
+    `h2` is 36px, above the 20px page title. Achievement names are `variant="h6"` `as="h3"`,
+    like the card titles.
+  - The router's hash scroll stops 88px down, below FrAppShell's 72px toolbar, which hid the
+    section heading.
+- **Headings:** page h1. Summary card title and the section headings h2. School,
+  achievement and hobby titles h3.
+- **PhotosPanel:** the "Photos (n)" accordion moves from ProjectCard to
+  `src/components/images/PhotosPanel.vue`, used by ProjectCard and the hobby cards.
+- **Two commits:** `feat(about): Add the about me data`, then
+  `feat(about): Show the about me page`.
+- **Decided without asking:** data in `src/data/about-me/` (`summary.ts`, `education.ts`,
+  `achievements.ts`, `hobbies.ts`) at 100% coverage, with an image-exists test. Hobby links
+  are extra RichText paragraphs. Section ids `#education`, `#achievements`, `#hobbies`.
+  FrBackToTop at the end. The browser check proves that `/about-me#hobbies` scrolls.
 
 ### Phase 10 — Professional Experience (`/professional-experience`)
 

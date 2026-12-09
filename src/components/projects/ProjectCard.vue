@@ -1,16 +1,14 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import {
-  FrAccordion,
-  FrAccordionPanel,
   FrCard,
   FrChip,
   FrIconBtn,
-  FrImageGallery,
   FrInline,
   FrStack,
   FrTooltip,
 } from '@feral-auth/vue-components';
+import PhotosPanel from '@/components/images/PhotosPanel.vue';
 import RichText from '@/components/text/RichText.vue';
 import type { Project, ProjectLinkKind } from '@/data/personal-projects/projects';
 import { hueFor } from '@/data/skills';
@@ -67,11 +65,7 @@ const title = computed(() =>
         />
       </fr-inline>
 
-      <fr-accordion v-if="project.images.length > 0">
-        <fr-accordion-panel :title="`Photos (${project.images.length})`">
-          <fr-image-gallery :images="project.images" :label="project.name" />
-        </fr-accordion-panel>
-      </fr-accordion>
+      <photos-panel :images="project.images" :label="project.name" />
     </fr-stack>
   </fr-card>
 </template>
