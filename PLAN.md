@@ -745,7 +745,7 @@ Decisions:
   are extra RichText paragraphs. Section ids `#education`, `#achievements`, `#hobbies`.
   FrBackToTop at the end. The browser check proves that `/about-me#hobbies` scrolls.
 
-### Phase 10 — Professional Experience (`/professional-experience`)
+### Phase 10 — Professional Experience (`/professional-experience`) (done 2026-12-08)
 
 - Jobs (8) and consulting gigs (2): company, titles with tenure, logo, summary, projects
   with skills.
@@ -756,6 +756,49 @@ Decisions:
 - Fixes: typos
   "seventy-fiver percent" (Credit Suisse), "when then uses" (AMOS), "risk of to one"
   (LMAX); render job and gig project summaries the same way.
+
+#### Phase 10 decisions (grilled 2026-12-08)
+
+Facts found first:
+
+- The old data holds no HTML. Jobs and gigs share one type: company, logo, titles with a
+  free-text tenure, summary, and projects (title, summary, skills). No links.
+- The jobs are ordered by each one's first start, newest first. Berkeley (from 1997) comes
+  after Friendly's (from 2004). TCNJ is two entries.
+- Friendly's and Berkeley have no projects. The old page drew an empty accordion for each, and
+  a stray "`" after the jobs.
+- `Javascript` is the only skill not in `src/data/skills.ts`. All 9 logos exist.
+- FrCard cuts a long title or subtitle with an ellipsis. FrAccordion opens one panel at a
+  time by default. FrAccordionPanel has no heading level.
+
+Decisions:
+
+- **LMAX is current:** "June 2023 - Present".
+- **Tenure as months:** `{ start: 'YYYY-MM', end?: 'YYYY-MM' }`, printed "June 2023 - Present"
+  by a util. A test checks the order, newest first start first.
+- **More text fixes:** "reduced reduce", "an method", "mark data feed", "a group of address",
+  "Data was record". Missing final periods and trailing spaces. GitLab, Google Cloud Storage,
+  API(s), URL, Vue, "cryptocurrency". "Synchronization" in the AMOS title. "ENG-142" and
+  "ENG-222". Straight apostrophes. Style wording stays.
+- **Past tense** for Credit Suisse's "Equities Continuous Improvement" only.
+- **TCNJ stays two cards.**
+- **Headings:** "Full Time Jobs" (`#full-time`) and "Consulting Gigs / Side Work" (`#gigs`).
+- **Logo:** FrImage `width="80"` in an FrSidebar aside, as on About Me. Rejected: FrAvatar,
+  which crops wide logos.
+- **Company name:** the FrCard `title`, h3. If a name is cut at 375px, it moves into the body
+  as an FrText h3, as the achievements do.
+- **Projects:** one FrAccordion per company, default density, one panel open at a time. Panel
+  title = project name. Body = summary, then the skill chips. No accordion for a company with
+  no projects. A cut panel title is reported, not worked around.
+- **No link** from the Red White & Brew gig to its page.
+- **Two commits:** `feat(experience): Add the professional experience data`, then
+  `feat(experience): Show the professional experience page`.
+- **Decided without asking:** h1 page, h2 sections, h3 companies. Summaries are RichText.
+  ProjectCard's chips move to a shared `SkillChips.vue`. FrBackToTop at the end.
+- **Changed during the build:** at 375px the FrCard title cut three names (Automated Mining
+  Operations Software, Automatic Data Processing / Lifion, Red White & Brew Beer Company). So
+  the agreed fallback was built: the name is an FrText `variant="h6"` `as="h3"` in the body.
+  Long accordion titles wrap and are not cut.
 
 ### Phase 11 — Red White & Brew (`/red-white-and-brew`)
 

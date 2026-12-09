@@ -1,17 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue';
-import {
-  FrCard,
-  FrChip,
-  FrIconBtn,
-  FrInline,
-  FrStack,
-  FrTooltip,
-} from '@feral-auth/vue-components';
+import { FrCard, FrIconBtn, FrInline, FrStack, FrTooltip } from '@feral-auth/vue-components';
 import PhotosPanel from '@/components/images/PhotosPanel.vue';
+import SkillChips from '@/components/skills/SkillChips.vue';
 import RichText from '@/components/text/RichText.vue';
 import type { Project, ProjectLinkKind } from '@/data/personal-projects/projects';
-import { hueFor } from '@/data/skills';
 
 const props = defineProps<{
   project: Project;
@@ -54,16 +47,7 @@ const title = computed(() =>
     <fr-stack>
       <rich-text :text="project.summary" />
 
-      <fr-inline gap="small" wrap>
-        <fr-chip
-          v-for="skill in project.skills"
-          :key="skill"
-          :label="skill"
-          :color="hueFor(skill)"
-          size="tag"
-          variant="tonal"
-        />
-      </fr-inline>
+      <skill-chips :skills="project.skills" />
 
       <photos-panel :images="project.images" :label="project.name" />
     </fr-stack>
