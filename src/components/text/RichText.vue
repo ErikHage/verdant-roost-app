@@ -1,32 +1,36 @@
 <script setup lang="ts">
-import { FrStack, FrText } from '@feral-auth/vue-components';
+import { FrIcon, FrInline, FrStack, FrText } from '@feral-auth/vue-components';
+import RichTextSegments from '@/components/text/RichTextSegments.vue';
 import type { RichText } from '@/data/rich-text';
+import { isList } from '@/utils/rich-text';
 
 defineProps<{
-  /** The prose to render: paragraphs of text and links */
+  /** The prose to render: paragraphs and lists of text and links */
   text: RichText;
 }>();
 </script>
 
 <!--
-  Prose from src/data, made of FrText alone: each paragraph a body1 FrText, each link an FrText
-  link inside it. A link to this site goes through the router; any other opens in a new tab
+  Prose from src/data, made of Fr* components alone: each paragraph a body1 FrText, each list a
+  stack of rows, each a primary chevron beside the item's text. The roles make it a list to
+  assistive tech. Not FrList: its icon centres on an item that wraps, away from the first line
 -->
 <template>
   <fr-stack gap="small">
-    <fr-text v-for="(paragraph, p) in text" :key="p" variant="body1">
-      <template v-for="(segment, s) in paragraph" :key="s">
-        <template v-if="typeof segment === 'string'">{{ segment }}</template>
-        <fr-text
-          v-else-if="'url' in segment"
-          as="a"
-          :href="segment.url"
-          target="_blank"
-          rel="noopener noreferrer"
-          >{{ segment.text }}</fr-text
+    <template v-for="(block, b) in text" :key="b">
+      <fr-stack v-if="isList(block)" gap="small" role="list">
+        <fr-inline
+          v-for="(item, i) in block.list"
+          :key="i"
+          gap="small"
+          align="start"
+          role="listitem"
         >
-        <fr-text v-else :to="segment.to">{{ segment.text }}</fr-text>
-      </template>
-    </fr-text>
+          <fr-icon icon="mdi-chevron-right" color="primary" />
+          <fr-text variant="body1" as="div"><rich-text-segments :segments="item" /></fr-text>
+        </fr-inline>
+      </fr-stack>
+      <fr-text v-else variant="body1"><rich-text-segments :segments="block" /></fr-text>
+    </template>
   </fr-stack>
 </template>

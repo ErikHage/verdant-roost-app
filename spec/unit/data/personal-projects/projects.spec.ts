@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { projects } from '@/data/personal-projects/projects';
+import { plainText } from '@/utils/rich-text';
 
 // Vitest runs from the project's root
 const publicDir = path.resolve('public');
@@ -29,7 +30,9 @@ describe('personal projects', () => {
     const retired = projects.filter((project) => project.retired);
 
     expect(retired.map((project) => project.name)).toEqual(['Recipe Viewer UI']);
-    expect(retired[0]?.summary.flat().join('')).toContain('Voracious Appetite replaced it.');
+    expect(plainText(retired[0]?.summary ?? []).join(' ')).toContain(
+      'Voracious Appetite replaced it.',
+    );
   });
 
   it.each(projects.map((project) => [project.name, project] as const))(

@@ -52,4 +52,22 @@ describe('RichText', () => {
 
     expect(router.currentRoute.value.fullPath).toBe('/about-me#hobbies');
   });
+
+  it('renders a list as list items, each with a chevron and its own links', async () => {
+    const { wrapper } = await mountText([
+      ['Major projects:'],
+      { list: [['One'], ['Two, at ', { text: 'hobbies', to: '/about-me#hobbies' }]] },
+    ]);
+    const items = wrapper.findAll('[role="list"] > [role="listitem"]');
+
+    expect(wrapper.findAll('p').map((p) => p.text())).toEqual(['Major projects:']);
+    expect(items.map((item) => item.text())).toEqual(['One', 'Two, at hobbies']);
+    for (const item of items) {
+      expect(item.findComponent({ name: 'FrIcon' }).props()).toMatchObject({
+        icon: 'mdi-chevron-right',
+        color: 'primary',
+      });
+    }
+    expect(items[1]?.get('a').attributes('href')).toBe('/about-me#hobbies');
+  });
 });

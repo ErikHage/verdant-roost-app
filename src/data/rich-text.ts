@@ -16,8 +16,16 @@ export type RichTextSegment = string | ExternalLink | InternalLink;
 /** One paragraph: its segments run on, in order */
 export type RichTextParagraph = RichTextSegment[];
 
+/** A bulleted list: each item runs on like a paragraph */
+export interface RichTextList {
+  list: RichTextParagraph[];
+}
+
+/** A paragraph, or a list */
+export type RichTextBlock = RichTextParagraph | RichTextList;
+
 /**
- * Prose as data, for RichText to render with FrText, in place of the old site's HTML strings.
- * This keeps v-html out of the app
+ * Prose as data, for RichText to render with Fr* components, in place of the old site's HTML
+ * strings. This keeps v-html out of the app
  */
-export type RichText = RichTextParagraph[];
+export type RichText = RichTextBlock[];
