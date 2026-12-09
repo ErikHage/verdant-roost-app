@@ -13,10 +13,12 @@ defineProps<{
 <!--
   Prose from src/data, made of Fr* components alone: each paragraph a body1 FrText, each list a
   stack of rows, each a primary chevron beside the item's text. The roles make it a list to
-  assistive tech. Not FrList: its icon centres on an item that wraps, away from the first line
+  assistive tech. Not FrList: its icon centres on an item that wraps, away from the first line.
+  Blocks are 12px apart and list items 4px: Fr* text has no margin of its own, so the gaps are
+  the only spacing
 -->
 <template>
-  <fr-stack gap="small">
+  <fr-stack>
     <template v-for="(block, b) in text" :key="b">
       <fr-stack v-if="isList(block)" gap="small" role="list">
         <fr-inline

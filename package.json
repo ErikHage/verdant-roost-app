@@ -22,7 +22,7 @@
     "prepare": "git config core.hooksPath .githooks || exit 0"
   },
   "dependencies": {
-    "@feral-auth/vue-components": "1.0.0",
+    "@feral-auth/vue-components": "1.0.1",
     "@mdi/font": "^7.4.47",
     "vue": "^3.5.47",
     "vue-router": "^5.6.1",
