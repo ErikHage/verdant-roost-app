@@ -800,10 +800,46 @@ Decisions:
   the agreed fallback was built: the name is an FrText `variant="h6"` `as="h3"` in the body.
   Long accordion titles wrap and are not cut.
 
-### Phase 11 — Red White & Brew (`/red-white-and-brew`)
+### Phase 11 — Red White & Brew (`/red-white-and-brew`) (done 2026-12-09)
 
 - Logo, intro (founded 2016, closed February 2025), 6 captioned photos. The old page used
   a carousel. Phase 2 decides the Fr* replacement.
+
+#### Phase 11 decisions (grilled 2026-12-09)
+
+Facts found first:
+
+- The old data holds only the image list, with no HTML. The intro is hard-coded in the
+  template as one plain paragraph. It already says the brewery closed in February 2025.
+- The old page has no links. It shows the logo centred above the intro card, then a
+  carousel that rotates every 5 seconds, with dots, previous and next, and a caption on
+  each photo.
+- The logo (500×500) and all 6 photos (about 1500–1600px, square) are in `public/images/`.
+  `red-white-and-brew/` holds those 6 photos and nothing else.
+- The intro says "Red White and Brew". The heading, the drawer, About Me and the gig card
+  say "&".
+
+Decisions:
+
+- **Heading:** FrPage `title="Red White & Brew"`, as in the drawer. Rejected: the old h1
+  "Red White & Brew Beer Company". The intro names the company in full.
+- **Intro:** word for word, except "Red White and Brew" becomes "Red White & Brew".
+  "full time jobs" stays.
+- **Logo and intro:** one FrCard with FrSidebar. The logo is FrImage `width="160"` in the
+  aside (`aside-width` 160), alt "Red White & Brew Beer Company logo", with `mx-auto`. The
+  intro (RichText) is beside it. Rejected: the logo alone above the intro card, as on the
+  old site, and an 80px logo as on the employer cards.
+- **Photos:** an h2 "Photos" (FrText `variant="h6"` `as="h2"` `weight="bold"`), then
+  FrImageGallery straight on the page, `label="Red White & Brew"`. Rejected: the closed
+  PhotosPanel, and no heading.
+- **Captions:** "Monica and I attending a beer festival" becomes "Monica and me at a beer
+  festival". The other five stay.
+- **No new links:** none to About Me or to the Experience gig.
+- **Two commits:** `feat(brewery): Add the Red White & Brew data`, then
+  `feat(brewery): Show the Red White & Brew page`.
+- **Decided without asking:** data in `src/data/red-white-and-brew/` (intro, logo path,
+  photos) at 100% coverage, with an image-exists test. No FrBackToTop: the page is short.
+  A view spec. The "Photos" h2 has `id="photos"`, like the other section headings.
 
 ### Phase 12 — Reading (`/reading/log`, `/reading/stats`, `/reading/series`)
 
