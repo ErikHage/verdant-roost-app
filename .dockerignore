@@ -22,5 +22,4 @@ coverage
 *.log
 
 # The working plan and prompt, which the image doesn't need
-PLAN.md
 NEXT_PROMPT.md
