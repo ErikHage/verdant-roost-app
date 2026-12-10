@@ -941,7 +941,7 @@ Decisions:
 - **Two commits:** `fix(nav): Mark no page on the Not Found page`, then
   `feat(not-found): Show the not found page`.
 
-## Phase 14 — Cutover
+## Phase 14 — Cutover (done 2026-12-10)
 
 Checked early, on 2026-12-06:
 
@@ -956,22 +956,68 @@ Checked early, on 2026-12-06:
 
 Steps (the user runs each server command):
 
+Steps as decided on 2026-12-10 (the user runs each server command):
+
 1. Re-read `tfr-nginx-server/nginx.conf` and confirm that the facts above still hold.
-2. Retag the last old image as `ehage/personal-website:final` for rollback.
-3. Smoke test: on 137.184.193.88, run `ehage/verdant-roost-app` on spare host port 33557.
-   Open every page at `http://137.184.193.88:33557` directly. Then stop it.
-4. Swap: stop the personal-website container and start verdant-roost-app on 33556 with its
-   `docker-compose.yml`.
-5. Check through the domain: every sitemap URL, a 404 path, the CSP in the browser
-   console, and the Cloudflare beacon. If a check fails, start
-   `ehage/personal-website:final` on 33556 again.
-6. After a soak period:
-   - The user archives the personal-website GitHub repo. Its ai-changelogs folder stays.
-   - The user checks `scripts/service-scripts/the-feral-rooster/personal-website.env`.
-     Remove it if nothing uses it.
+2. Build the image: Docker Hub repository, the two secrets, push `master`, a green run, and
+   the `latest` and `sha-…` tags.
+3. Paste `docker version` and `docker-compose version` from 137.184.193.88.
+4. Smoke test: on 137.184.193.88, run `ehage/verdant-roost-app` on spare host port 33557.
+   Check every page at `http://137.184.193.88:33557` directly. Then stop it.
+5. Swap: `docker stop personal-website` (kept for rollback), then start verdant-roost-app on
+   33556 with its `docker-compose.yml` in `~/services/verdant-roost-app/`.
+6. Check through the domain: every sitemap URL, a 404 path, the CSP in the browser
+   console, and the Cloudflare beacon. If a check fails, `docker stop verdant-roost-app`
+   and `docker start personal-website`.
+7. The soak-period work is in Phase 15.
 
 Changelog group: `cutover`.
 
+### Phase 14 decisions (grilled 2026-12-10)
+
+Facts found first:
+
+- Nothing was deployable. GitHub's `master` was `a102cec`, 6 commits behind. Its last two
+  "Docker image" runs failed at `npm ci` in `checks`, so the image job never ran. `npm ci`
+  passed locally on `a102cec` with the user's token, so the `NPM_TOKEN` secret is the likely
+  cause. Docker Hub had no `ehage/verdant-roost-app` repository.
+- `tfr-nginx-server/nginx.conf` is unchanged since 2026-12-06: `location /` proxies to
+  `137.184.193.88:33556` with `proxy_intercept_errors off`, and the proxy adds no headers.
+- personal-website runs from its own `docker-compose.yml`: `ehage/personal-website:latest`,
+  `33556:8001`, container `personal-website`. No script in `scripts` deploys it.
+  `personal-website.env` holds only `PORT`, and nothing references it.
+- Docker on 137.184.193.88 was never checked.
+
+Decisions:
+
+- **First, an image.** The user creates the public Docker Hub repository, sets the `NPM_TOKEN`
+  and `DOCKERHUB_TOKEN` secrets, and pushes `master`. Claude checks the run and the
+  `latest` and `sha-…` tags through public APIs.
+- **The user pastes `docker version` and `docker-compose version`** from the server before
+  any pull.
+- **Deploy `latest`,** with no `VERSION_TAG`. Rejected: pinning the SHA.
+- **Rollback:** no `:final` tag. The swap runs `docker stop personal-website` and keeps the
+  container, which keeps its image. Rolling back is `docker stop verdant-roost-app`, then
+  `docker start personal-website`. Rejected: a `:final` tag on the server or on Docker Hub,
+  and removing the old container at the swap.
+- **The compose file alone** goes to `~/services/verdant-roost-app/` on the server, not a
+  clone. The user had made that folder, so it replaced the `~/verdant-roost-app/` agreed.
+- **Smoke test** on 33557 with `docker run -d --rm --name verdant-roost-smoke -p 33557:8080`.
+  Claude checks it from here: every sitemap URL, a 404 path, the headers, the browser pane.
+  If the firewall blocks 33557, the user runs the `curl` checks on the server.
+- **Domain checks** by Claude: every sitemap URL 200, `/no/such/page` shows Not Found, one
+  CSP header, no CSP errors in the console, the Cloudflare beacon loads. A failure means
+  rollback.
+- **Phase 14 is done when the domain checks pass.** The soak work moves to Phase 15.
+- **No `pull-and-restart.sh`** in this phase. It belongs in the `scripts` repo, as a
+  follow-up.
+
 ## Phase 15 — Finish
 
-Delete `PLAN.md` and commit: `docs: Remove the completed plan`.
+After a soak of 7 days from the swap on 2026-12-10 (so from 2026-12-17), the user:
+
+1. removes the stopped `personal-website` container and its image;
+2. archives the personal-website GitHub repo (its ai-changelogs folder stays);
+3. deletes `scripts/service-scripts/the-feral-rooster/personal-website.env`.
+
+Then delete `PLAN.md` and commit: `docs: Remove the completed plan`.
