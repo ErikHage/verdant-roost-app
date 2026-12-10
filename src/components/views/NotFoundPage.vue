@@ -1,8 +1,16 @@
 <script setup lang="ts">
-import { FrPage } from '@feral-auth/vue-components';
+import { FrPage, FrStack, FrText } from '@feral-auth/vue-components';
 </script>
 
-<!-- A placeholder: Phase 13 of PLAN.md builds this page -->
+<!--
+  Any path that no route matches, with the old site's wording. nginx answers every path with
+  index.html, so this page is all a visitor sees for a wrong link. App.vue names the window
+-->
 <template>
-  <fr-page title="Page Not Found" />
+  <fr-page title="Page Not Found">
+    <fr-stack>
+      <fr-text>Sorry, that page doesn't exist.</fr-text>
+      <fr-text to="/">Back to the homepage</fr-text>
+    </fr-stack>
+  </fr-page>
 </template>

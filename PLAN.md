@@ -911,9 +911,35 @@ Decisions:
   drawer's ("Reading Series", not the old "Reading Log By Series"). Rows carry their index
   as the key, because a reread repeats a title. One view spec for the three pages.
 
-### Phase 13 — Not Found
+### Phase 13 — Not Found (done 2026-12-10)
 
 - Catch-all route view: heading, message, link to Home. Sets the page title.
+
+#### Phase 13 decisions (grilled 2026-12-10)
+
+Facts found first:
+
+- The old 404 page: h1 "Page Not Found", "Sorry, that page doesn't exist.", and a link "Back
+  to the homepage" to `/`. No nav link active. Title "Erik Hage: Page Not Found", status 404.
+- feral-authentication and vigilant-harvest-app say "There's no page at {path}." with a button
+  home. voracious-appetite-app has no Not Found view.
+- The catch-all route and `view-title` were wired in Phase 3, so the window already reads
+  "Page Not Found - Erik Hage". nginx answers every path with a 200 (Phase 5).
+- A bug: at `/about-me/xyz` the Not Found page shows, but the drawer marks About Me and the
+  crumb reads "About Me". `activeViewFor` counts a path under a link as that page, and no
+  route has children, so every such path is Not Found.
+
+Decisions:
+
+- **Content:** the old wording. FrPage `title="Page Not Found"`, FrText "Sorry, that page
+  doesn't exist.", then an FrText link `to="/"` "Back to the homepage". Rejected: showing the
+  path asked for, and an FrBtn.
+- **No drawer link or crumb on Not Found:** `App.vue` checks the route name, where it already
+  sets `view-title`. `navigation.ts` is unchanged, so a later child route still marks its
+  parent.
+- **No `noindex`:** search engines detect a soft 404, and the sitemap lists only real pages.
+- **Two commits:** `fix(nav): Mark no page on the Not Found page`, then
+  `feat(not-found): Show the not found page`.
 
 ## Phase 14 — Cutover
 
