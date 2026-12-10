@@ -14,13 +14,17 @@ import { activeViewFor, crumbsFor, sections } from '@/utils/navigation';
 const route = useRoute();
 const { smAndDown } = useDisplay();
 
-const activeView = computed(() => activeViewFor(route.path));
+// A path under a page's link, such as /about-me/xyz, still reaches Not Found, since no route
+// has children. That page marks no drawer link and shows no crumb, wherever it is
+const notFound = computed(() => route.name === 'not-found');
+
+const activeView = computed(() => (notFound.value ? '' : activeViewFor(route.path)));
 
 // Below the shell's small-screen breakpoint, the toolbar has room for the last crumb alone
-const crumbs = computed(() => crumbsFor(route.path, smAndDown.value));
+const crumbs = computed(() => (notFound.value ? [] : crumbsFor(route.path, smAndDown.value)));
 
 // A path under no drawer link names no window title, so the Not Found page names its own
-const viewTitle = computed(() => (route.name === 'not-found' ? 'Page Not Found' : ''));
+const viewTitle = computed(() => (notFound.value ? 'Page Not Found' : ''));
 
 const year = new Date().getFullYear();
 </script>

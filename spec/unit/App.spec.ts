@@ -141,12 +141,16 @@ describe('App', () => {
     expect(document.title).toBe('Stats - Erik Hage');
   });
 
-  it('shows Not Found at a path under no page, with no drawer link or crumb marked', async () => {
-    const { wrapper } = await mountApp('/no/such/page');
+  // A path under a page's link, such as /about-me/xyz, is Not Found too, since no route has children
+  it.each(['/no/such/page', '/about-me/xyz', '/reading/log/2024'])(
+    'shows Not Found at %s, with no drawer link or crumb marked',
+    async (path) => {
+      const { wrapper } = await mountApp(path);
 
-    expect(wrapper.find('main h1').text()).toBe('Page Not Found');
-    expect(document.title).toBe('Page Not Found - Erik Hage');
-    expect(wrapper.find('nav#app-nav [aria-current="page"]').exists()).toBe(false);
-    expect(wrapper.findAll('.v-app-bar .fr-breadcrumbs .v-breadcrumbs-item')).toHaveLength(0);
-  });
+      expect(wrapper.find('main h1').text()).toBe('Page Not Found');
+      expect(document.title).toBe('Page Not Found - Erik Hage');
+      expect(wrapper.find('nav#app-nav [aria-current="page"]').exists()).toBe(false);
+      expect(wrapper.findAll('.v-app-bar .fr-breadcrumbs .v-breadcrumbs-item')).toHaveLength(0);
+    },
+  );
 });
