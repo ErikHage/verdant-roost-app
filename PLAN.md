@@ -841,7 +841,7 @@ Decisions:
   photos) at 100% coverage, with an image-exists test. No FrBackToTop: the page is short.
   A view spec. The "Photos" h2 has `id="photos"`, like the other section headings.
 
-### Phase 12 — Reading (`/reading/log`, `/reading/stats`, `/reading/series`)
+### Phase 12 — Reading (`/reading/log`, `/reading/stats`, `/reading/series`) (done 2026-12-09)
 
 - `src/data/reading/reading-log.ts`: 332 books. Convert `new Date('M/D/YY')` to ISO date
   strings. Keep the record order as is.
@@ -850,6 +850,66 @@ Decisions:
   sorted by year; dates format the same in every timezone.
 - Three views: log table (newest start first), stats tables, series list (alphabetical).
 - About Me links to these pages. The nav lists them under Reading.
+
+#### Phase 12 decisions (grilled 2026-12-09)
+
+Facts found first:
+
+- The old data is 332 records `{ title, series?, installment?, author, start, finish? }`, every
+  date `new Date('M/D/YY')`. One book has no finish (A Wizard of Earthsea, started 12/1/26).
+  77 series. 12 books have no series. 13 have a series but no installment. Installments
+  include 0, 0.5, 2.1 and 3.5. 22 titles are rereads. The file is in start order, except the
+  Wheel of Time reread from 1/1/22, which follows The Witcher from 4/14/22.
+- The old log is one table of all rows, newest start first, with no search or paging. Dates
+  are `toLocaleDateString('en-us', { month: 'short' … })`, for example "Nov 5, 2011". Days
+  are `round((finish - start) / day) + 1`.
+- Old stats: Currently Reading is "Title: Series #n" and drops #0. Books Read counts the
+  finished records (331). Last Finished walks the file backwards. Books Per Year divides by
+  the years from a hard-coded 11/5/11 to the server's start time. The per-year table is in
+  the order a year first appears in the file.
+- Old series: A–Z by upper-cased name, "The" not ignored. Books in file order. All panels
+  start closed, one open at a time.
+- FrDataTable has no search box of its own. It takes `search` and matches column values
+  only. It sorts each column on its raw value: two numbers compare as numbers, ISO dates
+  as text. A column has no custom sort. The density is fixed and rows do not stack on a
+  phone. FrTextField has `type="search"`, `clearable` and `icon`.
+- The library has no stat or key/value component. voracious writes `<th>`/`<td>` rows in an
+  FrTable for key/value pairs. FrAccordionPanel renders its body when first opened.
+
+Decisions:
+
+- **Data:** `{ title, author, series?, installment?, start: 'YYYY-MM-DD', finish? }`, in the
+  file's order, with the field name `installment`. The utils read the dates as text, like
+  `tenure.ts`. New books are added to this file by hand.
+- **Data fixes:** "Belgariad", "Riyria Revelations", "Gene Wolfe", "Philip José Farmer",
+  "Refugee" (was "Rufugee", found during the build), and
+  the trailing space in "The Frugal Wizard's Handbook…". The spacing of initials stays.
+- **Days** count the start day and the finish day (a same-day book is 1 day). An unfinished
+  book shows no finish and no days.
+- **Dates** show as "Nov 5, 2011", built from the text.
+- **Log:** FrDataTable with columns Title, #, Author, Start, Finish, Days, all sortable.
+  Default sort Start, newest first. `page-size` 25, `empty-text` "No books match", `label`
+  "Reading log". Search is an FrTextField (`type="search"`, `clearable`, `mdi-magnify`) in
+  the `top` slot. It matches column values only, so not series names. FrBackToTop at the end.
+- **Books Read** counts rereads again: 331 today.
+- **Last Finished** is the book with the latest finish date. **Currently Reading** and Last
+  Finished print "Title: Series #n", and a #0 shows as "#0". No current book shows "None".
+  Two current books are joined by ", ".
+- **Books Per Year (average):** books finished divided by the years from the earliest start
+  to the day the page loads, 2 decimals. The util takes "today" as an argument.
+- **Books per Year (table):** finished books by finish year, the current year included,
+  newest year first.
+- **Stats layout:** an FrTable of the four `<th>`/`<td>` rows, then an h2 "Books per Year"
+  (`id="books-per-year"`) and an FrTable with Year and Books.
+- **Series:** A–Z, case ignored, "The" not ignored. Panel title "Name (n)". Books in start
+  order, oldest first. One FrTable per panel: Title, #, Author, Start, Finish, Days. One
+  panel open at a time. Books with no series are left out. FrBackToTop at the end.
+- **Two commits:** `feat(reading): Add the reading data`, then
+  `feat(reading): Show the reading pages`.
+- **Decided without asking:** data in `src/data/reading/books.ts`, utils in
+  `src/utils/reading/` (`dates`, `books`, `stats`, `series`). The page titles stay the
+  drawer's ("Reading Series", not the old "Reading Log By Series"). Rows carry their index
+  as the key, because a reread repeats a title. One view spec for the three pages.
 
 ### Phase 13 — Not Found
 
