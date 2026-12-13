@@ -75,7 +75,7 @@ describe('App', () => {
     ['LinkedIn', 'https://www.linkedin.com/in/erik-hage-9553a642/'],
   ])('links to %s from the toolbar, in a new tab', async (label, href) => {
     const { wrapper } = await mountApp();
-    const link = wrapper.find(`.v-app-bar a[href="${href}"]`);
+    const link = wrapper.find(`header a[href="${href}"]`);
 
     expect(link.attributes('aria-label')).toBe(label);
     expect(link.attributes('target')).toBe('_blank');
@@ -126,9 +126,9 @@ describe('App', () => {
     expect(
       wrapper.findAll('nav#app-nav [aria-current="page"]').map((link) => link.attributes('id')),
     ).toEqual([`nav-${linkValue}`]);
-    expect(
-      wrapper.findAll('.v-app-bar .fr-breadcrumbs .v-breadcrumbs-item').map((item) => item.text()),
-    ).toEqual(crumbs);
+    expect(wrapper.findAll('header .fr-breadcrumbs__item').map((item) => item.text())).toEqual(
+      crumbs,
+    );
   });
 
   it('names the window after the page it moves to', async () => {
@@ -150,7 +150,7 @@ describe('App', () => {
       expect(wrapper.find('main h1').text()).toBe('Page Not Found');
       expect(document.title).toBe('Page Not Found - Erik Hage');
       expect(wrapper.find('nav#app-nav [aria-current="page"]').exists()).toBe(false);
-      expect(wrapper.findAll('.v-app-bar .fr-breadcrumbs .v-breadcrumbs-item')).toHaveLength(0);
+      expect(wrapper.findAll('header .fr-breadcrumbs__item')).toHaveLength(0);
     },
   );
 });

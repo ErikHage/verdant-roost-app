@@ -78,10 +78,10 @@ describe('ProjectCard', () => {
     const gallery = wrapper.findComponent({ name: 'FrImageGallery' });
 
     expect(wrapper.text()).toContain('Photos (4)');
-    expect(wrapper.find('.v-expansion-panel--active').exists()).toBe(false);
+    expect(wrapper.get('.fr-accordion-panel button').attributes('aria-expanded')).toBe('false');
     expect(gallery.exists()).toBe(false);
 
-    await wrapper.get('.v-expansion-panel-title').trigger('click');
+    await wrapper.get('.fr-accordion-panel button').trigger('click');
     await flushPromises();
 
     const opened = wrapper.findComponent({ name: 'FrImageGallery' });
