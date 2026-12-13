@@ -59,7 +59,10 @@ describe('AboutMePage', () => {
   it("shows a school's degree, date, logo and accolades", async () => {
     const card = await cardNamed('The College of New Jersey');
 
-    expect(card.props('subtitle')).toBe('Bachelor of Science in Biomedical Engineering');
+    expect(card.props()).toMatchObject({
+      subtitle: 'Bachelor of Science in Biomedical Engineering',
+      wrapTitle: true,
+    });
     expect(card.text()).toContain('May 2009');
     expect(card.text()).toContain('Cum Laude, Dean’s List');
     expect(card.findComponent({ name: 'FrSidebar' }).props('asideWidth')).toBe(80);
