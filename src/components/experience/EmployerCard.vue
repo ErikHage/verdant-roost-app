@@ -20,17 +20,15 @@ defineProps<{
 </script>
 
 <!--
-  One job or gig: the employer's name as an h3, its logo beside a row per job title (the tenure
-  muted at the end of the row) and the summary, then its projects in an accordion that opens one
-  at a time. FrCard cuts a long title, and three names are cut on a phone, so the name is an h3 in
-  the body, where it wraps, as an About Me achievement's is. The logo is shown whole in
-  FrSidebar's aside, as on About Me: FrImage has no width of its own in a flex row, and FrAvatar
-  crops wide logos to a square
+  One job or gig: the employer's name as the card's h3 title, its logo beside a row per job title
+  (the tenure muted at the end of the row) and the summary, then its projects in an accordion that
+  opens one at a time. Three names are too long for a phone, so the title wraps rather than ending
+  in an ellipsis. The logo is shown whole in FrSidebar's aside, as on About Me: FrImage has no
+  width of its own in a flex row, and FrAvatar crops wide logos to a square
 -->
 <template>
-  <fr-card>
+  <fr-card :title="employer.name" :heading-level="3" wrap-title>
     <fr-stack>
-      <fr-text variant="h6" as="h3">{{ employer.name }}</fr-text>
       <fr-sidebar :aside-width="80">
         <template #aside>
           <fr-image :src="employer.logo" :alt="`${employer.name} logo`" width="80" />

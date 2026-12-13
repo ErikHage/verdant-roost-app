@@ -21,11 +21,15 @@ async function mountCard(name: string) {
 }
 
 describe('EmployerCard', () => {
-  it("names the employer in an h3 in the card's body, where a long name wraps", async () => {
+  it('names the employer in the card title, an h3 that wraps a long name', async () => {
     const wrapper = await mountCard('Automatic Data Processing / Lifion');
 
     expect(wrapper.get('h3').text()).toBe('Automatic Data Processing / Lifion');
-    expect(wrapper.getComponent({ name: 'FrCard' }).props('title')).toBeUndefined();
+    expect(wrapper.getComponent({ name: 'FrCard' }).props()).toMatchObject({
+      title: 'Automatic Data Processing / Lifion',
+      headingLevel: 3,
+      wrapTitle: true,
+    });
   });
 
   it('shows the logo whole, 80 pixels wide, beside the text', async () => {
@@ -76,7 +80,7 @@ describe('EmployerCard', () => {
   it('lists the projects in closed panels, one open at a time', async () => {
     const wrapper = await mountCard('Credit Suisse');
     const accordion = wrapper.getComponent({ name: 'FrAccordion' });
-    const titles = wrapper.findAll('.v-expansion-panel-title');
+    const titles = wrapper.findAll('.fr-accordion-panel button');
 
     expect(accordion.props('multiple')).toBe(false);
     expect(titles.map((title) => title.text())).toEqual([
@@ -87,7 +91,7 @@ describe('EmployerCard', () => {
       'Implementation of Switch Ticketing Flow for Listed Trades',
       'Exception Management for Asynchronous Enrichment Service',
     ]);
-    expect(wrapper.find('.v-expansion-panel--active').exists()).toBe(false);
+    expect(titles.map((title) => title.attributes('aria-expanded'))).not.toContain('true');
   });
 
   it('opens a project to its summary and skill chips, the same for a job and a gig', async () => {
@@ -103,12 +107,14 @@ describe('EmployerCard', () => {
       ],
     ] as const) {
       const wrapper = await mountCard(name);
-      const panel = wrapper.findAll('.v-expansion-panel-title')[name === 'Credit Suisse' ? 1 : 0];
+      const panel = wrapper.findAll('.fr-accordion-panel button')[name === 'Credit Suisse' ? 1 : 0];
 
       await panel?.trigger('click');
       await flushPromises();
 
-      const opened = wrapper.get('.v-expansion-panel--active');
+      const opened = wrapper
+        .findAll('.fr-accordion-panel')
+        .find((each) => each.get('button').attributes('aria-expanded') === 'true')!;
       expect(opened.get('p').text()).toMatch(new RegExp(`^${summary}`));
       expect(
         wrapper

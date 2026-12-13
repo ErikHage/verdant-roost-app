@@ -19,8 +19,8 @@ import { summary } from '@/data/about-me/summary';
 <!--
   The summary, then three sections, each an h2 with an id that a link can scroll to, such as
   Home's /about-me#hobbies. Each school, achievement and hobby is a card with an h3 title. An
-  achievement's name can be long, and FrCard cuts a long title, so its name is an h3 in the body,
-  where it wraps. A school's logo is shown whole, beside the text in FrSidebar's aside: FrImage has
+  achievement's name is an h3 in the card's body, where it wraps. As the card's title, with
+  wrap-title, a card of a name alone is padded 24px above it and 12px below. A school's logo is shown whole, beside the text in FrSidebar's aside: FrImage has
   no width of its own in a flex row, and FrAvatar crops the wide logos to a square
 -->
 <template>
