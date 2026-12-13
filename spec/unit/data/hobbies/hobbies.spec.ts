@@ -1,6 +1,6 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { hobbies } from '@/data/about-me/hobbies';
+import { hobbies } from '@/data/hobbies/hobbies';
 import { routes } from '@/router';
 import { linksIn, plainText } from '@/utils/rich-text';
 
@@ -12,15 +12,15 @@ const textOf = (name: string) => plainText(hobby(name)?.description ?? []).join(
 const linksOf = (name: string) => linksIn(hobby(name)?.description ?? []);
 
 describe('hobbies', () => {
-  it('lists the 7 hobbies, in the old order', () => {
-    expect(hobbies.map((h) => h.name)).toEqual([
-      'Home Brewing',
-      'Video Games',
-      'Cooking',
-      'Woodworking',
-      'Gardening',
-      'Raising Chickens',
-      'Reading',
+  it('lists the 7 hobbies, in the old order, each with a path name and a menu icon', () => {
+    expect(hobbies.map((h) => [h.name, h.slug, h.icon])).toEqual([
+      ['Home Brewing', 'home-brewing', 'mdi-beer'],
+      ['Video Games', 'video-games', 'mdi-gamepad-variant'],
+      ['Cooking', 'cooking', 'mdi-chef-hat'],
+      ['Woodworking', 'woodworking', 'mdi-hand-saw'],
+      ['Gardening', 'gardening', 'mdi-shovel'],
+      ['Raising Chickens', 'raising-chickens', 'mdi-egg-outline'],
+      ['Reading', 'reading', 'mdi-book-open-variant'],
     ]);
   });
 
@@ -54,12 +54,8 @@ describe('hobbies', () => {
     ]);
   });
 
-  it('links the reading pages in the drawer order', () => {
-    expect(linksOf('Reading')).toEqual([
-      { text: 'My reading log', to: '/reading/log' },
-      { text: 'My reading stats', to: '/reading/stats' },
-      { text: 'My series log', to: '/reading/series' },
-    ]);
+  it('gives Reading no links, since its page holds the log, stats and series', () => {
+    expect(linksOf('Reading')).toEqual([]);
   });
 
   it('links only to pages that exist, and to other sites over https', () => {

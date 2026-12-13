@@ -4,10 +4,15 @@ import type { RichText } from '@/data/rich-text';
 export const intro: RichText = [
   ['Hi, my name is Erik Hage. Welcome to my personal website.'],
   [
-    'Check out some of my ',
-    { text: 'hobbies', to: '/about-me#hobbies' },
-    '. I like to cook, garden, write code, build stuff, and play games. Or maybe take a look at ' +
-      'some ',
+    'I like to ',
+    { text: 'cook', to: '/hobbies/cooking' },
+    ', ',
+    { text: 'garden', to: '/hobbies/gardening' },
+    ', write code, ',
+    { text: 'build stuff', to: '/hobbies/woodworking' },
+    ', and ',
+    { text: 'play games', to: '/hobbies/video-games' },
+    '. Or maybe take a look at some ',
     { text: 'personal projects', to: '/personal-projects' },
     " I'm working on, like this one:",
   ],

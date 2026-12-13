@@ -3,6 +3,7 @@ import type {
   FrAppNavigationSection,
   FrBreadcrumbItem,
 } from '@feral-auth/vue-components';
+import { hobbies } from '@/data/hobbies/hobbies';
 
 /**
  * The side drawer's sections and their links, in order, as FrAppShell takes them. A page link's
@@ -34,12 +35,13 @@ export const sections: FrAppNavigationSection[] = [
     ],
   },
   {
-    label: 'Reading',
-    items: [
-      { value: 'reading-log', title: 'Log', icon: 'mdi-book-open-variant', to: '/reading/log' },
-      { value: 'reading-stats', title: 'Stats', icon: 'mdi-chart-bar', to: '/reading/stats' },
-      { value: 'reading-series', title: 'Series', icon: 'mdi-bookshelf', to: '/reading/series' },
-    ],
+    label: 'Hobbies',
+    items: hobbies.map((hobby) => ({
+      value: `hobby-${hobby.slug}`,
+      title: hobby.name,
+      icon: hobby.icon,
+      to: `/hobbies/${hobby.slug}`,
+    })),
   },
   {
     label: 'Apps',

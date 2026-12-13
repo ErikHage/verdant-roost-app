@@ -48,9 +48,13 @@ describe('App', () => {
       'Professional Experience',
       'Personal Projects',
       'Red White & Brew',
-      'Log',
-      'Stats',
-      'Series',
+      'Home Brewing',
+      'Video Games',
+      'Cooking',
+      'Woodworking',
+      'Gardening',
+      'Raising Chickens',
+      'Reading',
       'Voracious Appetite',
       'Vigilant Harvest',
       'Tic-Tac-Toe',
@@ -115,9 +119,14 @@ describe('App', () => {
       'red-white-and-brew',
       ['Red White & Brew'],
     ],
-    ['/reading/log', 'Reading Log', 'Log', 'reading-log', ['Reading', 'Log']],
-    ['/reading/stats', 'Reading Stats', 'Stats', 'reading-stats', ['Reading', 'Stats']],
-    ['/reading/series', 'Reading Series', 'Series', 'reading-series', ['Reading', 'Series']],
+    [
+      '/hobbies/raising-chickens',
+      'Raising Chickens',
+      'Raising Chickens',
+      'hobby-raising-chickens',
+      ['Hobbies', 'Raising Chickens'],
+    ],
+    ['/hobbies/reading', 'Reading', 'Reading', 'hobby-reading', ['Hobbies', 'Reading']],
   ])('shows %s', async (path, heading, windowName, linkValue, crumbs) => {
     const { wrapper } = await mountApp(path);
 
@@ -134,15 +143,15 @@ describe('App', () => {
   it('names the window after the page it moves to', async () => {
     const { wrapper, router } = await mountApp('/about-me');
 
-    await router.push('/reading/stats');
+    await router.push('/hobbies/cooking');
     await flushPromises();
 
-    expect(wrapper.find('main h1').text()).toBe('Reading Stats');
-    expect(document.title).toBe('Stats - Erik Hage');
+    expect(wrapper.find('main h1').text()).toBe('Cooking');
+    expect(document.title).toBe('Cooking - Erik Hage');
   });
 
   // A path under a page's link, such as /about-me/xyz, is Not Found too, since no route has children
-  it.each(['/no/such/page', '/about-me/xyz', '/reading/log/2024'])(
+  it.each(['/no/such/page', '/about-me/xyz', '/hobbies', '/hobbies/reading/log', '/reading/log'])(
     'shows Not Found at %s, with no drawer link or crumb marked',
     async (path) => {
       const { wrapper } = await mountApp(path);

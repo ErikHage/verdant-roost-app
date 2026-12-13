@@ -8,17 +8,15 @@ import {
   FrStack,
   FrText,
 } from '@feral-auth/vue-components';
-import PhotosPanel from '@/components/images/PhotosPanel.vue';
 import RichText from '@/components/text/RichText.vue';
 import { achievements } from '@/data/about-me/achievements';
 import { education } from '@/data/about-me/education';
-import { hobbies } from '@/data/about-me/hobbies';
 import { summary } from '@/data/about-me/summary';
 </script>
 
 <!--
-  The summary, then three sections, each an h2 with an id that a link can scroll to, such as
-  Home's /about-me#hobbies. Each school, achievement and hobby is a card with an h3 title. A
+  The summary, then two sections, each an h2 with an id that a link can scroll to, such as
+  /about-me#education. Each school and achievement is a card with an h3 title. A
   school's title and degree wrap on a phone rather than ending in an ellipsis. An achievement's
   name is an h3 in the card's body, where it wraps: as the card's title, with wrap-title, a card
   of a name alone is padded 24px above it and 12px below. A school's logo is shown whole, beside
@@ -60,14 +58,6 @@ import { summary } from '@/data/about-me/summary';
         <fr-stack gap="small">
           <fr-text variant="h6" as="h3">{{ achievement.name }}</fr-text>
           <rich-text v-if="achievement.description.length > 0" :text="achievement.description" />
-        </fr-stack>
-      </fr-card>
-
-      <fr-text id="hobbies" variant="h6" as="h2" weight="bold">Hobbies</fr-text>
-      <fr-card v-for="hobby in hobbies" :key="hobby.name" :title="hobby.name" :heading-level="3">
-        <fr-stack>
-          <rich-text :text="hobby.description" />
-          <photos-panel :images="hobby.images" :label="hobby.name" />
         </fr-stack>
       </fr-card>
     </fr-stack>

@@ -1,15 +1,11 @@
 import { flushPromises } from '@vue/test-utils';
-import { createMemoryHistory, createRouter } from 'vue-router';
-import ReadingLogPage from '@/components/views/ReadingLogPage.vue';
-import ReadingSeriesPage from '@/components/views/ReadingSeriesPage.vue';
-import ReadingStatsPage from '@/components/views/ReadingStatsPage.vue';
-import { routes } from '@/router';
+import ReadingLog from '@/components/reading/ReadingLog.vue';
+import ReadingSeries from '@/components/reading/ReadingSeries.vue';
+import ReadingStats from '@/components/reading/ReadingStats.vue';
 import { mountWithPlugins } from '../../../helpers/mount';
 
-async function mountPage(component: unknown, path: string) {
-  const router = createRouter({ history: createMemoryHistory(), routes });
-  await router.push(path);
-  const wrapper = mountWithPlugins(component, { global: { plugins: [router] } });
+async function mountView(component: unknown) {
+  const wrapper = mountWithPlugins(component);
   await flushPromises();
   return wrapper;
 }
@@ -17,12 +13,11 @@ async function mountPage(component: unknown, path: string) {
 const rowTexts = (rows: { findAll: (s: string) => { text: () => string }[] }[]) =>
   rows.map((row) => row.findAll('th, td').map((cell) => cell.text()));
 
-describe('ReadingLogPage', () => {
+describe('ReadingLog', () => {
   it('shows 25 books a page, newest start first, with the dates written out', async () => {
-    const wrapper = await mountPage(ReadingLogPage, '/reading/log');
+    const wrapper = await mountView(ReadingLog);
     const rows = wrapper.findAll('tbody tr');
 
-    expect(wrapper.get('h1').text()).toBe('Reading Log');
     expect(wrapper.findAll('thead th').map((th) => th.text())).toEqual([
       'Title',
       '#',
@@ -39,7 +34,7 @@ describe('ReadingLogPage', () => {
   });
 
   it('sets up the table as decided', async () => {
-    const wrapper = await mountPage(ReadingLogPage, '/reading/log');
+    const wrapper = await mountView(ReadingLog);
     const table = wrapper.findComponent({ name: 'FrDataTable' });
 
     expect(table.props()).toMatchObject({
@@ -48,11 +43,10 @@ describe('ReadingLogPage', () => {
       emptyText: 'No books match',
       label: 'Reading log',
     });
-    expect(wrapper.findComponent({ name: 'FrBackToTop' }).exists()).toBe(true);
   });
 
   it('finds books by author with the search field', async () => {
-    const wrapper = await mountPage(ReadingLogPage, '/reading/log');
+    const wrapper = await mountView(ReadingLog);
 
     await wrapper.get('input[type="search"]').setValue('gene wolfe');
     await flushPromises();
@@ -63,7 +57,7 @@ describe('ReadingLogPage', () => {
   });
 
   it('says so when no book matches', async () => {
-    const wrapper = await mountPage(ReadingLogPage, '/reading/log');
+    const wrapper = await mountView(ReadingLog);
 
     await wrapper.get('input[type="search"]').setValue('no such book');
     await flushPromises();
@@ -72,12 +66,11 @@ describe('ReadingLogPage', () => {
   });
 });
 
-describe('ReadingStatsPage', () => {
+describe('ReadingStats', () => {
   it('shows the four stats, then the books per year, newest first', async () => {
-    const wrapper = await mountPage(ReadingStatsPage, '/reading/stats');
+    const wrapper = await mountView(ReadingStats);
     const [stats, years] = wrapper.findAllComponents({ name: 'FrTable' });
 
-    expect(wrapper.get('h1').text()).toBe('Reading Stats');
     expect(rowTexts(stats!.findAll('tbody tr')).map(([label]) => label)).toEqual([
       'Currently Reading',
       'Books Read',
@@ -95,23 +88,21 @@ describe('ReadingStatsPage', () => {
   });
 });
 
-describe('ReadingSeriesPage', () => {
+describe('ReadingSeries', () => {
   it('lists the series A–Z, each with its count', async () => {
-    const wrapper = await mountPage(ReadingSeriesPage, '/reading/series');
+    const wrapper = await mountView(ReadingSeries);
     const titles = wrapper
       .findAllComponents({ name: 'FrAccordionPanel' })
       .map((panel) => panel.props('title'));
 
-    expect(wrapper.get('h1').text()).toBe('Reading Series');
     expect(titles).toHaveLength(77);
     expect(titles.slice(0, 2)).toEqual(['Adversary Cycle (6)', 'Bartimaeus (4)']);
     expect(titles).toContain('The Wheel of Time (29)');
     expect(wrapper.findComponent({ name: 'FrAccordion' }).props('multiple')).toBe(false);
-    expect(wrapper.findComponent({ name: 'FrBackToTop' }).exists()).toBe(true);
   });
 
   it('shows a series in the order read, with no Series column', async () => {
-    const wrapper = await mountPage(ReadingSeriesPage, '/reading/series');
+    const wrapper = await mountView(ReadingSeries);
     const skyward = wrapper
       .findAllComponents({ name: 'FrAccordionPanel' })
       .find((panel) => panel.props('title') === 'Skyward (8)')!;

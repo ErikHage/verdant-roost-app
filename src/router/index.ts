@@ -1,17 +1,22 @@
+import type { Component } from 'vue';
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 
+import HobbyPage from '@/components/hobbies/HobbyPage.vue';
+import ReadingPage from '@/components/hobbies/ReadingPage.vue';
 import AboutMePage from '@/components/views/AboutMePage.vue';
 import HomePage from '@/components/views/HomePage.vue';
 import NotFoundPage from '@/components/views/NotFoundPage.vue';
 import PersonalProjectsPage from '@/components/views/PersonalProjectsPage.vue';
 import ProfessionalExperiencePage from '@/components/views/ProfessionalExperiencePage.vue';
-import ReadingLogPage from '@/components/views/ReadingLogPage.vue';
-import ReadingSeriesPage from '@/components/views/ReadingSeriesPage.vue';
-import ReadingStatsPage from '@/components/views/ReadingStatsPage.vue';
 import RedWhiteAndBrewPage from '@/components/views/RedWhiteAndBrewPage.vue';
+import { hobbies } from '@/data/hobbies/hobbies';
 
-// The old site's paths, kept so that links to it and its sitemap still work. Each name is its
-// drawer link's value
+// A hobby whose page holds more than the hobby, such as Reading's tabs. Every other hobby's page
+// is HobbyPage
+const hobbyPages: Partial<Record<string, Component>> = { reading: ReadingPage };
+
+// The old site's paths, kept so that links to it and its sitemap still work, then a page per
+// hobby. Each name is its drawer link's value
 // The toolbar's height, and 16px more so the heading does not touch it
 const SECTION_OFFSET = 88;
 
@@ -25,9 +30,12 @@ export const routes: RouteRecordRaw[] = [
   },
   { path: '/personal-projects', name: 'personal-projects', component: PersonalProjectsPage },
   { path: '/red-white-and-brew', name: 'red-white-and-brew', component: RedWhiteAndBrewPage },
-  { path: '/reading/log', name: 'reading-log', component: ReadingLogPage },
-  { path: '/reading/stats', name: 'reading-stats', component: ReadingStatsPage },
-  { path: '/reading/series', name: 'reading-series', component: ReadingSeriesPage },
+  ...hobbies.map((hobby): RouteRecordRaw => ({
+    path: `/hobbies/${hobby.slug}`,
+    name: `hobby-${hobby.slug}`,
+    component: hobbyPages[hobby.slug] ?? HobbyPage,
+    props: { hobby },
+  })),
   { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundPage },
 ];
 

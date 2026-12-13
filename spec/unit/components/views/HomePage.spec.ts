@@ -38,7 +38,7 @@ describe('HomePage', () => {
     );
     expect(wrapper.findAll('p a').map((link) => [link.text(), link.attributes('href')])).toEqual(
       expect.arrayContaining([
-        ['hobbies', '/about-me#hobbies'],
+        ['cook', '/hobbies/cooking'],
         ['personal projects', '/personal-projects'],
       ]),
     );

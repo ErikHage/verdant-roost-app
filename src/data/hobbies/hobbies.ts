@@ -6,7 +6,11 @@ export interface HobbyImage {
 }
 
 export interface Hobby {
+  /** Its page's path is /hobbies/<slug>, and its route's name hobby-<slug> */
+  slug: string;
   name: string;
+  /** Its menu link's mdi icon */
+  icon: string;
   /** The description, then a paragraph for each link */
   description: RichText;
   images: HobbyImage[];
@@ -14,10 +18,12 @@ export interface Hobby {
 
 const images = '/images/hobbies';
 
-/** The About Me page's Hobbies section, in the old site's order */
+/** The hobbies, each with a page of its own, in the menu's order: the old site's */
 export const hobbies: Hobby[] = [
   {
+    slug: 'home-brewing',
     name: 'Home Brewing',
+    icon: 'mdi-beer',
     description: [
       [
         'I got into brewing my own beer after I graduated from grad school and had a bunch of ' +
@@ -45,7 +51,9 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
+    slug: 'video-games',
     name: 'Video Games',
+    icon: 'mdi-gamepad-variant',
     description: [
       [
         "I've played video games ever since I got my first Nintendo system as a young boy. At " +
@@ -63,7 +71,9 @@ export const hobbies: Hobby[] = [
     images: [],
   },
   {
+    slug: 'cooking',
     name: 'Cooking',
+    icon: 'mdi-chef-hat',
     description: [
       [
         "I love cooking new dishes for my friends and family. If I'm watching network TV it's " +
@@ -81,7 +91,9 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
+    slug: 'woodworking',
     name: 'Woodworking',
+    icon: 'mdi-hand-saw',
     description: [['I love building things from scratch.']],
     images: [
       { src: `${images}/wood-working/bar.jpg`, caption: 'A modular L-shaped bar' },
@@ -90,7 +102,9 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
+    slug: 'gardening',
     name: 'Gardening',
+    icon: 'mdi-shovel',
     description: [
       [
         "I'm a big fan of self-sufficiency, and growing my own fruits and veggies gives me a " +
@@ -111,7 +125,9 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
+    slug: 'raising-chickens',
     name: 'Raising Chickens',
+    icon: 'mdi-egg-outline',
     description: [
       [
         'Got my first four hens at 16 weeks old. Then the following year I got 10 baby chicks ' +
@@ -127,7 +143,9 @@ export const hobbies: Hobby[] = [
     ],
   },
   {
+    slug: 'reading',
     name: 'Reading',
+    icon: 'mdi-book-open-variant',
     description: [
       [
         "I've been an avid reader since I was young. I started out with my father's Star Wars " +
@@ -135,9 +153,6 @@ export const hobbies: Hobby[] = [
           'science fiction and fantasy. These days I use audiobooks most of the time, so I can ' +
           'listen while driving/commuting.',
       ],
-      [{ text: 'My reading log', to: '/reading/log' }],
-      [{ text: 'My reading stats', to: '/reading/stats' }],
-      [{ text: 'My series log', to: '/reading/series' }],
     ],
     images: [],
   },

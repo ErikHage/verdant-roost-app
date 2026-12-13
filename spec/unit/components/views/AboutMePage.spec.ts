@@ -22,7 +22,7 @@ const cardNamed = async (title: string) => {
 };
 
 describe('AboutMePage', () => {
-  it('titles the page, then the summary and three sections as h2s', async () => {
+  it('titles the page, then the summary and two sections as h2s', async () => {
     const wrapper = await mountAboutMe();
 
     expect(wrapper.get('h1').text()).toBe('About Me');
@@ -30,30 +30,21 @@ describe('AboutMePage', () => {
       ['Summary', undefined],
       ['Education', 'education'],
       ['Achievements', 'achievements'],
-      ['Hobbies', 'hobbies'],
     ]);
   });
 
-  it('gives each school, achievement and hobby an h3, in order', async () => {
+  it('gives each school and achievement an h3, in order, and no hobby', async () => {
     const wrapper = await mountAboutMe();
     const h3s = wrapper.findAll('h3').map((h) => h.text());
 
-    expect(h3s).toHaveLength(16);
+    expect(h3s).toHaveLength(9);
     expect(h3s.slice(0, 3)).toEqual([
       'FDM Academy',
       'Boston University',
       'The College of New Jersey',
     ]);
     expect(h3s[3]).toBe('Engineer-in-Training Certification');
-    expect(h3s.slice(9)).toEqual([
-      'Home Brewing',
-      'Video Games',
-      'Cooking',
-      'Woodworking',
-      'Gardening',
-      'Raising Chickens',
-      'Reading',
-    ]);
+    expect(h3s).not.toContain('Home Brewing');
   });
 
   it("shows a school's degree, date, logo and accolades", async () => {
@@ -101,25 +92,6 @@ describe('AboutMePage', () => {
       target: '_blank',
       rel: 'noopener noreferrer',
     });
-  });
-
-  it("puts a hobby's photos in a closed panel, and none for a hobby with no photos", async () => {
-    const cooking = await cardNamed('Cooking');
-    const reading = await cardNamed('Reading');
-
-    expect(cooking.text()).toContain('Photos (7)');
-    expect(cooking.findComponent({ name: 'PhotosPanel' }).props('label')).toBe('Cooking');
-    expect(reading.findComponent({ name: 'FrAccordion' }).exists()).toBe(false);
-  });
-
-  it('links the reading pages through the router', async () => {
-    const card = await cardNamed('Reading');
-
-    expect(card.findAll('a').map((a) => [a.text(), a.attributes('href')])).toEqual([
-      ['My reading log', '/reading/log'],
-      ['My reading stats', '/reading/stats'],
-      ['My series log', '/reading/series'],
-    ]);
   });
 
   it('offers a way back to the top', async () => {
